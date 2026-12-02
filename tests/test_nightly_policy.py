@@ -31,14 +31,14 @@ class FixtureAPI:
 class PolicyTests(unittest.TestCase):
     def setUp(self):
         self.registry=json.loads((ROOT/'nightly-apps.json').read_text())
-        self.env={'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':'refs/heads/main','GITHUB_REPOSITORY':'storytold/photocraft','GITHUB_SHA':'a'*40,
-            'GITHUB_RUN_ID':'1234','GITHUB_RUN_NUMBER':'17','GITHUB_RUN_ATTEMPT':'1','GITHUB_WORKFLOW_REF':'storytold/photocraft/.github/workflows/nightly.yml@refs/heads/main','TOOLING_REVISION':'b'*40}
+        self.env={'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':'refs/heads/main','GITHUB_REPOSITORY':'SMozaff/photocraft','GITHUB_SHA':'a'*40,
+            'GITHUB_RUN_ID':'1234','GITHUB_RUN_NUMBER':'17','GITHUB_RUN_ATTEMPT':'1','GITHUB_WORKFLOW_REF':'SMozaff/photocraft/.github/workflows/nightly.yml@refs/heads/main','TOOLING_REVISION':'b'*40}
         self.run={'id':1234,'run_number':17,'run_attempt':1,'workflow_id':91,'path':'.github/workflows/nightly.yml','head_sha':'a'*40,'head_branch':'main',
-            'event':'workflow_dispatch','repository':{'full_name':'storytold/photocraft'},'head_repository':{'full_name':'storytold/photocraft'},'created_at':'2026-11-20T00:00:00Z'}
+            'event':'workflow_dispatch','repository':{'full_name':'SMozaff/photocraft'},'head_repository':{'full_name':'SMozaff/photocraft'},'created_at':'2026-11-20T00:00:00Z'}
         self.stable={'id':33,'tag_name':'v0.23.1','draft':False,'prerelease':False,'published_at':'2026-11-19T00:00:00Z'}
         self.config={'schema':'craft-nightly-publication-policy/v1','tooling_revision':'b'*40,'apps':{'photocraft':{'producer_workflow':{'id':91,'path':'.github/workflows/nightly.yml'},'required_checks':[{'name':'fixture quality check','workflow_id':72,'app_id':18}]}}}
         self.policy=p.make_policy(self.registry,self.config,self.env,self.run,[self.stable]); self.prepared=self.policy['identity']
-        self.check={'name':'fixture quality check','app':{'id':18},'head_sha':'a'*40,'status':'completed','conclusion':'success','started_at':'2026-11-20T01:00:00Z','details_url':'https://github.com/storytold/photocraft/actions/runs/3456/job/99'}
+        self.check={'name':'fixture quality check','app':{'id':18},'head_sha':'a'*40,'status':'completed','conclusion':'success','started_at':'2026-11-20T01:00:00Z','details_url':'https://github.com/SMozaff/photocraft/actions/runs/3456/job/99'}
         self.ci={**self.run,'id':3456,'workflow_id':72,'path':'.github/workflows/fixture-ci.yml','event':'push','status':'completed','conclusion':'success'}
         self.api=FixtureAPI(self)
     def gate(self): return p.publication_gate(self.api,self.registry,self.config,self.prepared,self.policy,self.env)
@@ -136,7 +136,7 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError): p.require_newest_run(self.api,self.policy)
     def test_prior_freshness_uses_workflow_number_and_semver_independently(self):
         old=copy.deepcopy(self.policy); old['run'].update(id=9999,number=16)
-        ident,version=n.identity(self.registry,'photocraft','storytold/photocraft','a'*40,'0.23.1',9999,1,self.prepared['published_at'])
+        ident,version=n.identity(self.registry,'photocraft','SMozaff/photocraft','a'*40,'0.23.1',9999,1,self.prepared['published_at'])
         old['identity']={**ident,'version':version,'ready':True}
         with self.assertRaisesRegex(ValueError,'SemVer'): p.freshness(self.policy,old)
         old=copy.deepcopy(self.policy); old['run']['workflow_id']=99
@@ -197,7 +197,7 @@ class PolicyTests(unittest.TestCase):
         code=textwrap.dedent(text.split("python -I -B - <<'PY'",1)[1].split("\n          PY",1)[0])
         with tempfile.TemporaryDirectory() as temporary:
             directory=Path(temporary); (directory/'.github').mkdir(); path=directory/'.github/nightly-publication-policy.json'
-            environment={**self.env,'PYTHONOPTIMIZE':'1','DEFINING_WORKFLOW_SHA':'b'*40,'DEFINING_WORKFLOW_REPOSITORY':'storytold/craft-common-actions'}
+            environment={**self.env,'PYTHONOPTIMIZE':'1','DEFINING_WORKFLOW_SHA':'b'*40,'DEFINING_WORKFLOW_REPOSITORY':'SMozaff/craft-common-actions'}
             cases=[(json.dumps(self.config),True),(json.dumps({**self.config,'schema':'unapproved'}),False),('{"schema":"craft-nightly-publication-policy/v1","tooling_revision":"'+'b'*40+'","tooling_revision":"'+'b'*40+'"}',False)]
             for contents,allowed in cases:
                 path.write_text(contents)
@@ -303,7 +303,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(p.run_workflow_path(release,'release'),'.github/workflows/nightly-sign.yml')
         for path in ('.github/workflows/nightly.yml@release','.github/workflows/nightly.yml@refs/heads/main',
                      '.github/workflows/nightly.yml@main@main','.github/workflows/nightly.yml@','nightly.yml@main',
-                     'storytold/photocraft/.github/workflows/nightly.yml@main','dynamic/pages/pages-build-deployment',None,7):
+                     'SMozaff/photocraft/.github/workflows/nightly.yml@main','dynamic/pages/pages-build-deployment',None,7):
             with self.subTest(path=path),self.assertRaises(ValueError): p.run_workflow_path({**self.run,'path':path},'main')
         # The suffix names the run's own branch; a matching suffix never overrides head_branch.
         with self.assertRaises(ValueError): p.run_workflow_path(release,'main')

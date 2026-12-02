@@ -28,8 +28,8 @@ class RepositoryBindingTests(unittest.TestCase):
         self.local=fixture.AttestationTests('test_exact_staged_digest_and_source_with_no_transport'); self.local.setUp()
         self.addCleanup(self.local.doCleanups)
         self.case=self.local.case; self.registry=copy.deepcopy(self.case.registry)
-        self.app='gridcraft'; self.repository=self.registry['apps'][self.app]['repository']
-        self.assertEqual(self.repository,'storytold/gridcraft')
+        self.app='mozaffcells'; self.repository=self.registry['apps'][self.app]['repository']
+        self.assertEqual(self.repository,'SMozaff/mozaffcells')
         self.env={**self.case.env,'GITHUB_REPOSITORY':self.repository,'GITHUB_SHA':'c'*40,
             'GITHUB_WORKFLOW_REF':self.repository+'/.github/workflows/nightly.yml@refs/heads/main'}
         run={**self.case.policy['run'],'repository':self.repository,'source_commit':'c'*40}
@@ -62,14 +62,14 @@ class RepositoryBindingTests(unittest.TestCase):
         self.assertEqual(transport.prefix,'/repos/'+self.repository)
         exchange.assert_called_once_with('api.github.com','GET','/repos/'+self.repository+'/actions/workflows/91',data=None)
     def test_real_catalog_context_mismatch_unknown_app_and_bad_source_refuse(self):
-        for change in ({'GITHUB_REPOSITORY':'storytold/photocraft'},{'GITHUB_REF':'refs/heads/other'},{'GITHUB_SHA':'invalid'},{'GITHUB_EVENT_NAME':'pull_request'}):
+        for change in ({'GITHUB_REPOSITORY':'SMozaff/photocraft'},{'GITHUB_REF':'refs/heads/other'},{'GITHUB_SHA':'invalid'},{'GITHUB_EVENT_NAME':'pull_request'}):
             with self.subTest(change=change),self.assertRaises(ValueError): p.trusted_repository(self.registry,self.app,{**self.env,**change})
         with self.assertRaises(ValueError): p.trusted_repository(self.registry,'not-in-catalog',self.env)
-        bad=copy.deepcopy(self.registry); bad['apps'][self.app]['repository']='storytold/photocraft'
+        bad=copy.deepcopy(self.registry); bad['apps'][self.app]['repository']='SMozaff/photocraft'
         with self.assertRaises(ValueError): p.trusted_repository(bad,self.app,self.env)
     def test_real_second_identity_does_not_pass_photo_installable_validation(self):
         with self.assertRaises(ValueError): p.validate_prepared(self.registry,self.prepared,self.policy,self.env,self.case.config)
-        # GridCraft now has Windows, Linux and macOS rows; the old Photo route still refuses it above.
+        # MozaffCells now has Windows, Linux and macOS rows; the old Photo route still refuses it above.
         self.assertEqual([row['target']['os'] for row in self.registry['apps'][self.app]['targets']],['windows','linux','macos'])
     def test_current_nonphoto_prepare_cli_still_refuses_before_token_or_transport(self):
         self.refused_without_credentials(p,['prepare','--registry',str(self.registry_path),'--config',str(self.local.config),'--app',self.app,'--identity','unused','--policy','unused'])

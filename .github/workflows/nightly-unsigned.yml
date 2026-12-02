@@ -61,7 +61,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -81,7 +81,7 @@ jobs:
   git-sources:
     needs: [admit-app]
     if: needs.admit-app.outputs.ok == 'true' && github.ref == 'refs/heads/main'
-    name: Git dependencies come from storytold
+    name: Git dependencies come from smozaff
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -95,7 +95,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Git dependencies come from storytold
+      - name: Git dependencies come from smozaff
         run: |
           set -euo pipefail
           test -f Cargo.lock || { echo "Cargo.lock is missing"; exit 1; }
@@ -120,9 +120,9 @@ jobs:
           lock = tomllib.load(open("Cargo.lock", "rb"))
           bad = sorted({p["source"] for p in lock.get("package", [])
                         if p.get("source", "").startswith("git+")
-                        and not p["source"].startswith("git+https://github.com/storytold/")})
+                        and not p["source"].startswith("git+https://github.com/SMozaff/")})
           if bad:
-              print("Git dependencies outside github.com/storytold:", *bad, sep="\n")
+              print("Git dependencies outside github.com/smozaff:", *bad, sep="\n")
               sys.exit(1)
           PY
           # Fails when Cargo.lock is out of date with the manifests.
@@ -205,7 +205,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
           if ($LASTEXITCODE -ne 0) { throw 'unreviewed defining workflow' }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -233,12 +233,12 @@ jobs:
           if ((git -C .nightly-tools rev-parse HEAD) -cne $env:DEFINING_SHA) { throw 'tooling checkout differs' }
           python -I -B .nightly-tools/scripts/nightly_release_entry.py main-plan --platform windows-x86_64 --output .unsigned-plan
           if ($LASTEXITCODE -ne 0) { throw 'unsigned producer identity refused' }
-      - uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: x86_64-pc-windows-msvc
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -311,7 +311,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -379,7 +379,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -408,12 +408,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(uname -m)" = arm64
           python3 -I -B .nightly-tools/scripts/nightly_release_entry.py main-plan --platform macos-aarch64 --output .unsigned-plan
-      - uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -488,7 +488,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -556,7 +556,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -584,16 +584,16 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(uname -m)" = x86_64
           python3 -I -B .nightly-tools/scripts/nightly_release_entry.py main-plan --platform linux-x86_64 --output .unsigned-plan
-      - uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - uses: storytold/craft-common-actions/actions/install-linux-deps@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/install-linux-deps@main
         with:
           deb-arch: amd64
           nfpm-version: 2.47.0
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: x86_64-unknown-linux-gnu
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -664,7 +664,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -734,7 +734,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -767,21 +767,21 @@ jobs:
           APP_NAME: ${{ inputs.app-name }}
         run: python3 -I -B .nightly-tools/scripts/nightly_app.py names --app-name "$APP_NAME" >> "$GITHUB_OUTPUT"
       - name: Export the app's build variables
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ steps.plan.outputs.version }}
           date: ${{ steps.plan.outputs.build-date }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - uses: storytold/craft-common-actions/actions/install-linux-deps@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/install-linux-deps@main
         with:
           deb-arch: ${{ matrix.deb }}
           nfpm-version: 2.47.0
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -988,7 +988,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -1016,13 +1016,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 -I -B .nightly-tools/scripts/nightly_release_entry.py main-plan --platform linux-x86_64 --output .unsigned-plan
       - name: Export the app's build variables
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ steps.plan.outputs.version }}
           date: ${{ steps.plan.outputs.build-date }}
       - name: Configure apt mirrors
-        uses: storytold/craft-common-actions/actions/configure-apt-mirrors@main
+        uses: SMozaff/craft-common-actions/actions/configure-apt-mirrors@main
       - name: Install flatpak-builder
         run: |
           sudo apt-get update
@@ -1135,7 +1135,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
@@ -1209,7 +1209,7 @@ jobs:
           DEFINING_REF: ${{ job.workflow_ref }}
           DEFINING_SHA: ${{ job.workflow_sha }}
         run: |
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}

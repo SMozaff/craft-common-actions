@@ -22,8 +22,8 @@ NOW = int(dt.datetime(2026, 11, 22, 13, tzinfo=dt.timezone.utc).timestamp())
 CREATED = '2026-11-22T10:00:00Z'
 DONE = '2026-11-22T12:00:00Z'
 ANALYZED = '2026-11-22T11:59:00+0000'
-REPO = 'storytold/photocraft'
-PROJECT = 'storytold_photocraft'
+REPO = 'SMozaff/photocraft'
+PROJECT = 'smozaff_photocraft'
 
 
 class Provider:
@@ -44,11 +44,11 @@ class Fixture:
         self.workflow_state = 'active'; self.compare_override = None; self.compare_page_one_oversized = False
         self.producer = {'repository': REPO, 'source_commit': C, 'run_id': 500, 'run_attempt': 1, 'run_number': 10, 'workflow_id': 50, 'workflow_path': '.github/workflows/nightly.yml', 'created_at': CREATED, 'tooling_revision': 'f' * 40}
         self.debt = [{'key': 'issue-' + str(i), 'rule': 'security:S1', 'component': PROJECT + ':src/file.py', 'type': 'VULNERABILITY', 'severity': 'MAJOR', 'hash': str(i) * 32} for i in (1, 2)]
-        self.policy = {'schema': 'craft-nightly-candidate-policy/v3', 'epoch': 'reviewed-contract-1', 'repository': REPO, 'branch': 'main', 'required_workflows': [{'workflow_id': 60, 'workflow_path': '.github/workflows/ci.yml', 'jobs': [{'name': 'Test', 'app_id': 15368, 'applicability': 'required'}]}], 'sonar': {'organization': 'storytold', 'project': PROJECT, 'app_id': 12526, 'check_name': 'SonarCloud Code Analysis', 'details_url': 'https://sonarcloud.io/dashboard?id=' + PROJECT + '&branch=main', 'issue_types': ['VULNERABILITY'], 'accepted_conditions': [{'metric': 'new_security_rating', 'comparator': 'GT', 'error_threshold': '1', 'maximum': '3'}], 'required_conditions': [{'metric': 'coverage', 'comparator': 'LT', 'error_threshold': '80'}], 'debt': copy.deepcopy(self.debt)}}
+        self.policy = {'schema': 'craft-nightly-candidate-policy/v3', 'epoch': 'reviewed-contract-1', 'repository': REPO, 'branch': 'main', 'required_workflows': [{'workflow_id': 60, 'workflow_path': '.github/workflows/ci.yml', 'jobs': [{'name': 'Test', 'app_id': 15368, 'applicability': 'required'}]}], 'sonar': {'organization': 'smozaff', 'project': PROJECT, 'app_id': 12526, 'check_name': 'SonarCloud Code Analysis', 'details_url': 'https://sonarcloud.io/dashboard?id=' + PROJECT + '&branch=main', 'issue_types': ['VULNERABILITY'], 'accepted_conditions': [{'metric': 'new_security_rating', 'comparator': 'GT', 'error_threshold': '1', 'maximum': '3'}], 'required_conditions': [{'metric': 'coverage', 'comparator': 'LT', 'error_threshold': '80'}], 'debt': copy.deepcopy(self.debt)}}
         self.analysis = {'key': 'analysis-C', 'date': ANALYZED, 'revision': C}
         self.gate = {'status': 'ERROR', 'ignoredConditions': False, 'conditions': [{'metricKey': 'new_security_rating', 'comparator': 'GT', 'errorThreshold': '1', 'actualValue': '3', 'status': 'ERROR'}, {'metricKey': 'coverage', 'comparator': 'LT', 'errorThreshold': '80', 'actualValue': '100', 'status': 'OK'}]}
-        self.task = {'id': 'task-C', 'analysisId': 'analysis-C', 'organization': 'storytold', 'componentKey': PROJECT, 'branch': 'main', 'branchType': 'LONG', 'type': 'REPORT', 'status': 'SUCCESS', 'warningCount': 0, 'warnings': [], 'submittedAt': CREATED, 'startedAt': CREATED, 'executedAt': DONE, 'scannerContext': 'diagnostic only'}
-        self.issues = [{**issue, 'project': PROJECT, 'organization': 'storytold', 'status': 'OPEN', 'creationDate': CREATED, 'updateDate': CREATED} for issue in self.debt]
+        self.task = {'id': 'task-C', 'analysisId': 'analysis-C', 'organization': 'smozaff', 'componentKey': PROJECT, 'branch': 'main', 'branchType': 'LONG', 'type': 'REPORT', 'status': 'SUCCESS', 'warningCount': 0, 'warnings': [], 'submittedAt': CREATED, 'startedAt': CREATED, 'executedAt': DONE, 'scannerContext': 'diagnostic only'}
+        self.issues = [{**issue, 'project': PROJECT, 'organization': 'smozaff', 'status': 'OPEN', 'creationDate': CREATED, 'updateDate': CREATED} for issue in self.debt]
         self.closed = {}; self.changes = {}; self.measure_count = 2; self.queue = []
         self.source = b'fixed source\n'
         self.run = {'id': 600, 'run_attempt': 1, 'run_number': 20, 'workflow_id': 60, 'path': '.github/workflows/ci.yml', 'head_sha': C, 'head_branch': 'main', 'event': 'push', 'repository': {'full_name': REPO}, 'head_repository': {'full_name': REPO}, 'created_at': CREATED, 'status': 'completed', 'conclusion': 'success'}
@@ -210,7 +210,7 @@ class CandidateTests(unittest.TestCase):
 
     def resolved(self, key, issue_hash, when, manual=None, **extra):
         """A real-shaped resolved row: analysis closures have closeDate == updateDate; manual ones no closeDate."""
-        row = {'key': key, 'rule': 'security:S1', 'component': PROJECT + ':src/file.py', 'type': 'VULNERABILITY', 'severity': 'MAJOR', 'hash': issue_hash, 'project': PROJECT, 'organization': 'storytold', 'updateDate': when, 'creationDate': CREATED, **extra}
+        row = {'key': key, 'rule': 'security:S1', 'component': PROJECT + ':src/file.py', 'type': 'VULNERABILITY', 'severity': 'MAJOR', 'hash': issue_hash, 'project': PROJECT, 'organization': 'smozaff', 'updateDate': when, 'creationDate': CREATED, **extra}
         row.update({'status': 'RESOLVED', 'resolution': manual} if manual else {'status': 'CLOSED', 'resolution': 'FIXED', 'closeDate': when})
         self.f.closed[key] = row
         # Its resolution transition, as Sonar's changelog records it (no oldValue: unresolved before).
@@ -289,7 +289,7 @@ class CandidateTests(unittest.TestCase):
         self.later(M); self.f.count_override = {'vulnerabilities': 2}
         self.f.issues.pop(1)
         # Reopened after C: unresolved now, but it was FIXED at C, so it must not fill the gap.
-        reopened = {**self.f.debt[1], 'project': PROJECT, 'organization': 'storytold', 'status': 'REOPENED', 'creationDate': CREATED, 'updateDate': '2026-11-22T12:20:00+0000'}
+        reopened = {**self.f.debt[1], 'project': PROJECT, 'organization': 'smozaff', 'status': 'REOPENED', 'creationDate': CREATED, 'updateDate': '2026-11-22T12:20:00+0000'}
         self.f.issues.append(reopened)
         self.f.changes['issue-2'] = [{'creationDate': '2026-11-22T11:00:00+0000', 'diffs': [{'key': 'status', 'oldValue': 'OPEN', 'newValue': 'CLOSED'}, {'key': 'resolution', 'newValue': 'FIXED'}]},
                                      {'creationDate': '2026-11-22T12:20:00+0000', 'diffs': [{'key': 'status', 'oldValue': 'CLOSED', 'newValue': 'REOPENED'}, {'key': 'resolution', 'oldValue': 'FIXED'}]}]
@@ -700,7 +700,7 @@ class CandidateTests(unittest.TestCase):
     def test_main_to_unrelated_PR_to_main_keeps_exact_analysis_receipt(self):
         main_task = copy.deepcopy(self.f.task)
         receipt = self.admit()
-        self.f.task = {'id': 'PR-task', 'componentKey': PROJECT, 'organization': 'storytold', 'pullRequest': '315', 'status': 'FAILED'}
+        self.f.task = {'id': 'PR-task', 'componentKey': PROJECT, 'organization': 'smozaff', 'pullRequest': '315', 'status': 'FAILED'}
         self.assertEqual(self.revalidate(receipt), receipt)
         self.assertEqual(self.admit()['sonar'], receipt['sonar'])
         self.f.task = main_task
@@ -713,7 +713,7 @@ class CandidateTests(unittest.TestCase):
         def hook(provider, path):
             if provider == 'sonar' and path.startswith('/api/ce/component'):
                 count[0] += 1
-                self.f.task = main_task if count[0] % 2 else {'id': 'PR-task', 'componentKey': PROJECT, 'organization': 'storytold', 'pullRequest': '315', 'status': 'FAILED'}
+                self.f.task = main_task if count[0] % 2 else {'id': 'PR-task', 'componentKey': PROJECT, 'organization': 'smozaff', 'pullRequest': '315', 'status': 'FAILED'}
         self.f.hook = hook
         receipt = self.admit()
         self.assertEqual(self.revalidate(receipt), receipt)

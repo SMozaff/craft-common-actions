@@ -166,7 +166,7 @@ runs:
     # rust-cache looks for the target directory at `<workspace>/<target>` (a path join), so a
     # CARGO_TARGET_DIR outside the checkout, such as a short `D:\t` on Windows, has to reach it
     # as a relative path. Without that it restores nothing and the save finds no path to cache
-    # (storytold/photocraft#15232). Unset, this is rust-cache's own default, `. -> target`.
+    # (SMozaff/photocraft#15232). Unset, this is rust-cache's own default, `. -> target`.
     - name: Cache target directory
       id: target
       shell: bash

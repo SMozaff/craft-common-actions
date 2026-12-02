@@ -37,7 +37,7 @@ class WindowsSigningScriptTests(unittest.TestCase):
         self.log.touch()
         self.env = {key: value for key, value in os.environ.items()
                     if not key.startswith(("AZURE_", "WINDOWS_", "CRAFT_SIGN"))}
-        self.env.update(FAKE_LOG=str(self.log), CRAFT_SIGN_PRODUCT="Demo", CRAFT_SIGN_URL="https://github.com/storytold/demo")
+        self.env.update(FAKE_LOG=str(self.log), CRAFT_SIGN_PRODUCT="Demo", CRAFT_SIGN_URL="https://github.com/SMozaff/demo")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -82,7 +82,7 @@ class WindowsSigningScriptTests(unittest.TestCase):
                            WINDOWS_CERTIFICATE_PASSWORD="pfx-password")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         sign_call, verify_call = self.log.read_text().splitlines()
-        self.assertIn("/d Demo /du https://github.com/storytold/demo", sign_call)
+        self.assertIn("/d Demo /du https://github.com/SMozaff/demo", sign_call)
         self.assertIn("/tr http://timestamp.digicert.com", sign_call)
         self.assertIn("/p pfx-password", sign_call)
         self.assertTrue(sign_call.endswith(str(self.file)))
@@ -166,7 +166,7 @@ class SetupWindowsSigningActionTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def run_step(self, name="Demo", url="", repository="storytold/demo"):
+    def run_step(self, name="Demo", url="", repository="SMozaff/demo"):
         env = dict(os.environ, PRODUCT_NAME=name, PRODUCT_URL=url, REPOSITORY=repository, ACTION_PATH=str(SIGN_DIR),
                    GITHUB_ENV=str(self.github_env), GITHUB_OUTPUT=str(self.github_output))
         return subprocess.run([PWSH, "-NoProfile", "-File", str(self.script)], env=env, capture_output=True, text=True)
@@ -178,7 +178,7 @@ class SetupWindowsSigningActionTests(unittest.TestCase):
         self.assertTrue(exported["CRAFT_SIGN_SCRIPT"].replace(chr(92), "/").endswith("actions/setup-windows-signing/sign.ps1"))
         self.assertTrue(Path(exported["CRAFT_SIGN_SCRIPT"]).is_absolute())
         self.assertEqual(exported["CRAFT_SIGN_PRODUCT"], "Demo")
-        self.assertEqual(exported["CRAFT_SIGN_URL"], "https://github.com/storytold/demo")
+        self.assertEqual(exported["CRAFT_SIGN_URL"], "https://github.com/SMozaff/demo")
         self.assertIn("script=", self.github_output.read_text())
 
     def test_an_explicit_url_wins_over_the_repository(self):
@@ -196,7 +196,7 @@ class SetupWindowsSigningActionTests(unittest.TestCase):
     def test_an_unset_name_is_refused_with_a_clear_message(self):
         # An empty input reaches the step as a variable that is not there at all, not as an empty string.
         env = {key: value for key, value in os.environ.items() if key != "PRODUCT_NAME"}
-        env.update(PRODUCT_URL="", REPOSITORY="storytold/demo", ACTION_PATH=str(SIGN_DIR),
+        env.update(PRODUCT_URL="", REPOSITORY="SMozaff/demo", ACTION_PATH=str(SIGN_DIR),
                    GITHUB_ENV=str(self.github_env), GITHUB_OUTPUT=str(self.github_output))
         result = subprocess.run([PWSH, "-NoProfile", "-File", str(self.script)], env=env, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)

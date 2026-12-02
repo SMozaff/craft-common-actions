@@ -23,7 +23,7 @@ on:
         default: false
       craft-fonts-ref:
         # The suite's craft-fonts pin. Bump it here, in freebsd.yml and in gate.yml together.
-        description: "Git ref for storytold/craft-fonts embedded font assets. Defaults to the suite's pin; override it only for an app that needs another commit. Desktop builds run with CRAFT_FONTS_DIR and CRAFT_FONTS_REQUIRED=1 either way"
+        description: "Git ref for SMozaff/craft-fonts embedded font assets. Defaults to the suite's pin; override it only for an app that needs another commit. Desktop builds run with CRAFT_FONTS_DIR and CRAFT_FONTS_REQUIRED=1 either way"
         type: string
         required: false
         default: "bfcbf714e45a3ea8e98f88ab2b7971372a576414"
@@ -162,7 +162,7 @@ on:
         description: "Personal access token for publishing Flatpak OCI layouts to Docker Hub"
         required: false
       ARTCRAFT_SERVICES_DISPATCH_TOKEN:
-        description: "Token with Actions: write on storytold/artcraft-services to trigger update-craft-release-versions.yml after publishing"
+        description: "Token with Actions: write on SMozaff/artcraft-services to trigger update-craft-release-versions.yml after publishing"
         required: false
 
     outputs:
@@ -184,12 +184,12 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
-  # Fails fast before any build: git dependencies must come from github.com/storytold, and the
+  # Fails fast before any build: git dependencies must come from github.com/SMozaff, and the
   # lock file must not declare source replacement, patches or path overrides that could silently
   # swap one. Lives here (not in each app's release.yml) so every craftapp gets the gate at @main.
   # Every build job needs `version`, so these builds are gated transitively.
   git-sources:
-    name: Git dependencies come from storytold
+    name: Git dependencies come from SMozaff
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -202,7 +202,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Git dependencies come from storytold
+      - name: Git dependencies come from SMozaff
         run: |
           set -euo pipefail
           test -f Cargo.lock || { echo "Cargo.lock is missing"; exit 1; }
@@ -228,9 +228,9 @@ jobs:
           lock = tomllib.load(open("Cargo.lock", "rb"))
           bad = sorted({p["source"] for p in lock.get("package", [])
                         if p.get("source", "").startswith("git+")
-                        and not p["source"].startswith("git+https://github.com/storytold/")})
+                        and not p["source"].startswith("git+https://github.com/SMozaff/")})
           if bad:
-              print("Git dependencies outside github.com/storytold:", *bad, sep="\n")
+              print("Git dependencies outside github.com/SMozaff:", *bad, sep="\n")
               sys.exit(1)
           PY
 
@@ -266,7 +266,7 @@ jobs:
           persist-credentials: false
       - id: v
         name: Resolve version
-        uses: storytold/craft-common-actions/actions/resolve-version@main
+        uses: SMozaff/craft-common-actions/actions/resolve-version@main
         with:
           input-version: ${{ inputs.version }}
           app-title: ${{ inputs.app-title }}
@@ -302,20 +302,20 @@ jobs:
           path: contributors
       - name: Export the app's build variables
         id: app-env
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -401,20 +401,20 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin, x86_64-apple-darwin
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -570,20 +570,20 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -602,7 +602,7 @@ jobs:
         shell: bash
         run: cargo xtask version set "$VERSION"
       - name: Install WiX
-        uses: storytold/craft-common-actions/actions/install-wix@main
+        uses: SMozaff/craft-common-actions/actions/install-wix@main
         with:
           wix-version: ${{ inputs.wix-version }}
       - name: Set up the shared signing script
@@ -671,24 +671,24 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - uses: storytold/craft-common-actions/actions/install-linux-deps@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/install-linux-deps@main
         with:
           deb-arch: ${{ matrix.deb }}
           nfpm-version: ${{ inputs.nfpm-version }}
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
@@ -711,12 +711,12 @@ jobs:
       - name: Import the Linux signing key
         if: github.ref == 'refs/heads/release'
         id: linux_signing
-        uses: storytold/craft-common-actions/actions/import-signing-key@main
+        uses: SMozaff/craft-common-actions/actions/import-signing-key@main
         with:
           key: ${{ secrets.LINUX_SIGNING_KEY }}
       - name: Sign the RPM packages
         if: steps.linux_signing.outputs.enabled == 'true'
-        uses: storytold/craft-common-actions/actions/sign-rpms@main
+        uses: SMozaff/craft-common-actions/actions/sign-rpms@main
         with:
           path: dist/release
       - name: Check the packages
@@ -771,7 +771,7 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
@@ -781,7 +781,7 @@ jobs:
           name: release-linux-${{ matrix.arch }}
           path: dist/linux
       - name: Configure apt mirrors
-        uses: storytold/craft-common-actions/actions/configure-apt-mirrors@main
+        uses: SMozaff/craft-common-actions/actions/configure-apt-mirrors@main
       - name: Install flatpak-builder
         run: |
           sudo apt-get update
@@ -792,7 +792,7 @@ jobs:
       - name: Import the Linux signing key
         if: github.ref == 'refs/heads/release'
         # flatpak-bundle.sh signs the commit and embeds the public key when SIGNING_FPR is set.
-        uses: storytold/craft-common-actions/actions/import-signing-key@main
+        uses: SMozaff/craft-common-actions/actions/import-signing-key@main
         with:
           key: ${{ secrets.LINUX_SIGNING_KEY }}
       - name: Build the Flatpak bundle
@@ -829,7 +829,7 @@ jobs:
         run: |
           if [ -x packaging/linux/flatpak-oci.sh ]; then
             REGISTRY="${REGISTRY,,}"
-            creds="${GITHUB_ACTOR:-storytold}:$GITHUB_TOKEN"
+            creds="${GITHUB_ACTOR:-smozaff}:$GITHUB_TOKEN"
             # The app's script only builds the layout; the tags are pushed here. Older copies of
             # flatpak-oci.sh move stable-<arch> on every --push, so a prerelease or a test run
             # from any branch would become what stable-<arch> clients install.
@@ -860,7 +860,7 @@ jobs:
               "docker://$REGISTRY:$RELEASE_VERSION-$ARCH" >"dist/release/$base.oci-manifest.json"
 
             if [ -n "${DOCKERHUB_USERNAME:-}" ] && [ -n "${DOCKERHUB_TOKEN:-}" ]; then
-              dh_registry="docker.io/storytold/${REGISTRY##*/}"
+              dh_registry="docker.io/SMozaff/${REGISTRY##*/}"
               dh_creds="$DOCKERHUB_USERNAME:$DOCKERHUB_TOKEN"
               echo "==> Pushing to $dh_registry:$RELEASE_VERSION-$ARCH"
               skopeo copy --format oci --dest-creds "$dh_creds" "oci:$layout" "docker://$dh_registry:$RELEASE_VERSION-$ARCH"
@@ -925,7 +925,7 @@ jobs:
           fi
           tarball="${tarballs[0]}"
           echo "path=$tarball" >>"$GITHUB_OUTPUT"
-      - uses: storytold/craft-common-actions/actions/arch-package@main
+      - uses: SMozaff/craft-common-actions/actions/arch-package@main
         with:
           tarball: ${{ steps.tarball.outputs.path }}
           arch: ${{ matrix.arch }}
@@ -994,18 +994,18 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       # The swap file, the VM disk and the Cargo cache share the hosted Linux filesystem.
       # Reclaim only unused image toolchains, as freebsd.yml does, before any of them grows.
       # Wait for cleanup: background deletion can race VM/cache allocation (#266).
@@ -1199,7 +1199,7 @@ jobs:
         id: cargo-cache
         continue-on-error: true
         timeout-minutes: 10
-        uses: storytold/craft-common-actions/actions/freebsd-cargo-cache@main
+        uses: SMozaff/craft-common-actions/actions/freebsd-cargo-cache@main
         with:
           profile: release
           # Only what changes the FreeBSD build. Not toJSON(inputs): contributors-artifact names
@@ -1323,7 +1323,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && !cancelled() && !(failure() && steps.cargo-cache.outcome != 'success') && !inputs.dry-run && steps.cargo-cache.outputs.key != '' && steps.cargo-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         timeout-minutes: 10
-        uses: storytold/craft-common-actions/actions/freebsd-cargo-cache@main
+        uses: SMozaff/craft-common-actions/actions/freebsd-cargo-cache@main
         with:
           phase: save
           profile: release
@@ -1395,13 +1395,13 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: wasm32-unknown-unknown
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -1415,16 +1415,16 @@ jobs:
           # A dry run restores the entry and saves none: the nightly dry runs of every app would
           # otherwise fill the repository's 10 GB cache budget with release entries.
           save-if: ${{ inputs.save-cargo-cache && !inputs.dry-run }}
-      - uses: storytold/craft-common-actions/actions/install-trunk@main
+      - uses: SMozaff/craft-common-actions/actions/install-trunk@main
         with:
           trunk-version: ${{ inputs.trunk-version }}
       - name: Check out craft-fonts
         if: inputs.web-craft-fonts && inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - name: Apply version override
         if: inputs.version != ''
         run: cargo xtask version set "$VERSION"
@@ -1481,20 +1481,20 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: riscv64gc-unknown-linux-gnu
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -1511,9 +1511,9 @@ jobs:
       - name: Apply version override
         if: inputs.version != ''
         run: cargo xtask version set "$VERSION"
-      - uses: storytold/craft-common-actions/actions/install-riscv64-cross@main
+      - uses: SMozaff/craft-common-actions/actions/install-riscv64-cross@main
       - name: Install nfpm (SHA256-verified)
-        uses: storytold/craft-common-actions/actions/install-nfpm@main
+        uses: SMozaff/craft-common-actions/actions/install-nfpm@main
         with:
           nfpm-version: ${{ inputs.nfpm-version }}
           deb-arch: amd64
@@ -1534,12 +1534,12 @@ jobs:
       - name: Import the Linux signing key
         if: github.ref == 'refs/heads/release'
         id: linux_signing
-        uses: storytold/craft-common-actions/actions/import-signing-key@main
+        uses: SMozaff/craft-common-actions/actions/import-signing-key@main
         with:
           key: ${{ secrets.LINUX_SIGNING_KEY }}
       - name: Sign the RPM packages
         if: steps.linux_signing.outputs.enabled == 'true'
-        uses: storytold/craft-common-actions/actions/sign-rpms@main
+        uses: SMozaff/craft-common-actions/actions/sign-rpms@main
         with:
           path: dist/release
       - name: Check the packages
@@ -1589,15 +1589,15 @@ jobs:
         id: app-env
         # <PREFIX>_VERSION, _BUILD_DATE and _BUILD_SHA, with the prefix the app's packaging/env.sh
         # reads, so this workflow lists no apps and a new app needs no change here.
-        uses: storytold/craft-common-actions/actions/export-app-build-env@main
+        uses: SMozaff/craft-common-actions/actions/export-app-build-env@main
         with:
           app-name: ${{ inputs.app-name }}
           version: ${{ needs.version.outputs.version }}
           date: ${{ needs.version.outputs.date }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
@@ -1640,7 +1640,7 @@ jobs:
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
-      - uses: storytold/craft-common-actions/actions/draft-release@main
+      - uses: SMozaff/craft-common-actions/actions/draft-release@main
         with:
           version: ${{ needs.version.outputs.version }}
           app-title: ${{ inputs.app-title }}
@@ -1682,9 +1682,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::warning::ARTCRAFT_SERVICES_DISPATCH_TOKEN is not set; skipping storytold/artcraft-services update-craft-release-versions.yml dispatch."
+            echo "::warning::ARTCRAFT_SERVICES_DISPATCH_TOKEN is not set; skipping SMozaff/artcraft-services update-craft-release-versions.yml dispatch."
             exit 0
           fi
-          if ! gh workflow run update-craft-release-versions.yml --repo storytold/artcraft-services; then
-            echo "::warning::Failed to dispatch update-craft-release-versions.yml on storytold/artcraft-services."
+          if ! gh workflow run update-craft-release-versions.yml --repo SMozaff/artcraft-services; then
+            echo "::warning::Failed to dispatch update-craft-release-versions.yml on SMozaff/artcraft-services."
           fi

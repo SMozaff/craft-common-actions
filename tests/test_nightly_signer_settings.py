@@ -15,21 +15,21 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import nightly_signer_settings as s
 
 PIN = s.SIGNER_BRANCH_SUPPORT
-CCA = "storytold/craft-common-actions"
+CCA = "SMozaff/craft-common-actions"
 SIGN = f"""on: workflow_dispatch
 jobs:
   release:
     if: >-
-      github.repository == 'storytold/gridcraft' &&
+      github.repository == 'SMozaff/mozaffcells' &&
       github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'
-    uses: storytold/craft-common-actions/.github/workflows/nightly-release.yml@{PIN}
+    uses: SMozaff/craft-common-actions/.github/workflows/nightly-release.yml@{PIN}
     with:
       tooling-revision: {PIN}
-      app-name: gridcraft
+      app-name: mozaffcells
 """ + "    secrets:\n" + "".join(f"      {name}: ${{{{ secrets.{name} }}}}\n" for name in sorted(s.SIGNING_NAMES))
-NIGHTLY = f"jobs:\n  build:\n    uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@{PIN}\n"
-RELEASE_CALLER = "on: push\njobs:\n  release:\n    uses: storytold/craft-common-actions/.github/workflows/release.yml@{ref}\n"
-CI = "on: push\njobs:\n  gate:\n    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main\n"
+NIGHTLY = f"jobs:\n  build:\n    uses: SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@{PIN}\n"
+RELEASE_CALLER = "on: push\njobs:\n  release:\n    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@{ref}\n"
+CI = "on: push\njobs:\n  gate:\n    uses: SMozaff/craft-common-actions/.github/workflows/gate.yml@main\n"
 GUARDED = "jobs:\n  linux:\n    runs-on: ubuntu-24.04\n    environment: " + s.GUARD.replace("'", "''").join(["'", "'"]) + "\n    steps: []\n"
 POLICY = {"release_branch": "nightly-signer", "producer_tooling_revision": PIN, "signer_tooling_revision": PIN}
 ALL = sorted(s.SECRETS["linux"] | s.SECRETS["macos"] | s.SECRETS["windows"])
@@ -57,14 +57,14 @@ class FakeGitHub:
                       ".github/workflows/release.yml": RELEASE_CALLER.format(ref="main"), ".github/workflows/ci.yml": CI,
                       ".github/nightly-signing-policy.json": json.dumps(POLICY)}
         self.cca = {".github/workflows/release.yml": GUARDED, ".github/workflows/gate.yml": "jobs:\n  t:\n    runs-on: x\n    steps: []\n",
-                    "nightly-apps.json": json.dumps({"apps": {"gridcraft": LINUX_ROW, "photocraft": PHOTO_ROW}}),
+                    "nightly-apps.json": json.dumps({"apps": {"mozaffcells": LINUX_ROW, "photocraft": PHOTO_ROW}}),
                     ".github/workflows/nightly-release.yml": CALLEE,
                     ".github/workflows/nightly-unsigned.yml": "jobs:\n  build:\n    runs-on: native\n    steps: []\n"}
         self.cca[".nightly-apps.fixture"] = ""
-        self.cca_refs = {("nightly-apps.json", PIN): json.dumps({"apps": {"gridcraft": PHOTO_ROW, "photocraft": PHOTO_ROW}})}
+        self.cca_refs = {("nightly-apps.json", PIN): json.dumps({"apps": {"mozaffcells": PHOTO_ROW, "photocraft": PHOTO_ROW}})}
         self.env_secrets, self.repo_secrets, self.org_secrets = ALL[:], [], []
         self.policies, self.branch, self.on_main = [("release", 1)], None, True
-        self.rulesets, self.rulesets_readable = existing_rulesets(["gridcraft"]), True
+        self.rulesets, self.rulesets_readable = existing_rulesets(["mozaffcells"]), True
         self.ruleset_hook = None  # called on every single-ruleset read: a concurrent apply's writes
         self.stop_after = {}      # run id -> force-cancels it takes to stop
         self.cancels = {}
@@ -211,33 +211,33 @@ def existing_rulesets(apps, **changes):
 class SettingsTests(unittest.TestCase):
     def run_setup(self, fake, owned=True, apply=True):
         with patch.object(s, "gh", fake), quiet():
-            s.setup_repo("gridcraft", apply, owned)
+            s.setup_repo("mozaffcells", apply, owned)
         return fake.writes
 
     def closure(self, fake, sha=MAIN):
         out = io.StringIO()
         with patch.object(s, "gh", fake), contextlib.redirect_stdout(out):
-            s.check_tree("gridcraft", sha)
+            s.check_tree("mozaffcells", sha)
         return out.getvalue()
 
     def test_two_rulesets_and_only_the_writers_one_has_a_bypass(self):
-        writers, history = s.canonical(["gridcraft", "photocraft"], TEAM)
+        writers, history = s.canonical(["mozaffcells", "photocraft"], TEAM)
         self.assertEqual([r["type"] for r in history["rules"]], ["non_fast_forward", "deletion"])
         self.assertEqual(history["bypass_actors"], [])  # A bypass would cover every rule in its ruleset.
         self.assertEqual({r["type"] for r in writers["rules"]}, {"creation", "update"})
         for ruleset in (writers, history):
             self.assertEqual(ruleset["conditions"]["ref_name"]["include"], ["refs/heads/nightly-signer"])
-            self.assertEqual(ruleset["conditions"]["repository_name"]["include"], ["gridcraft", "photocraft"])
+            self.assertEqual(ruleset["conditions"]["repository_name"]["include"], ["mozaffcells", "photocraft"])
         # Covering more repos is the same shape; changing a rule or bypass is not.
-        wider = s.canonical(["gridcraft", "photocraft", "wordcraft"], TEAM)[0]
+        wider = s.canonical(["mozaffcells", "photocraft", "wordcraft"], TEAM)[0]
         self.assertEqual(s.shape(wider), s.shape(writers))
         changed = json.loads(json.dumps(history)); changed["bypass_actors"] = writers["bypass_actors"]
         self.assertNotEqual(s.shape(changed), s.shape(history))
 
     def test_switched_on_tip_creates_the_branch_then_trusts_it(self):
         writes = self.run_setup(FakeGitHub(), owned=False)
-        self.assertEqual(writes, [("POST", "repos/storytold/gridcraft/git/refs", {"ref": "refs/heads/nightly-signer", "sha": MAIN}),
-                                  ("POST", "repos/storytold/gridcraft/environments/release/deployment-branch-policies",
+        self.assertEqual(writes, [("POST", "repos/SMozaff/mozaffcells/git/refs", {"ref": "refs/heads/nightly-signer", "sha": MAIN}),
+                                  ("POST", "repos/SMozaff/mozaffcells/environments/release/deployment-branch-policies",
                                    {"name": "nightly-signer", "type": "branch"})])
 
     def test_resume_skips_exact_settings(self):
@@ -246,7 +246,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_resume_after_a_failed_trust_write_adds_only_the_trust(self):
         fake = FakeGitHub(branch=MAIN)
-        self.assertEqual(self.run_setup(fake), [("POST", "repos/storytold/gridcraft/environments/release/deployment-branch-policies",
+        self.assertEqual(self.run_setup(fake), [("POST", "repos/SMozaff/mozaffcells/environments/release/deployment-branch-policies",
                                                  {"name": "nightly-signer", "type": "branch"})])
 
     def test_trust_closure_accepts_main_tooling_ref(self):
@@ -259,7 +259,7 @@ class SettingsTests(unittest.TestCase):
                 ".github/nightly-signing-policy.json": json.dumps({
                     **POLICY, "producer_tooling_revision": "main", "signer_tooling_revision": "main"}),
             },
-            cca_refs={("nightly-apps.json", "main"): json.dumps({"apps": {"gridcraft": PHOTO_ROW, "photocraft": PHOTO_ROW}})},
+            cca_refs={("nightly-apps.json", "main"): json.dumps({"apps": {"mozaffcells": PHOTO_ROW, "photocraft": PHOTO_ROW}})},
         )
         out = self.closure(fake)
         self.assertIn("trust closure clean", out)
@@ -280,8 +280,8 @@ class SettingsTests(unittest.TestCase):
             "not switched on": ({".github/workflows/nightly-sign.yml": None}, "switch-on not merged"),
             "dormant": ({".github/workflows/nightly-sign.yml": dormant}, "switched off"),
             "release guard": ({".github/workflows/nightly-sign.yml": SIGN.replace("refs/heads/nightly-signer", "refs/heads/release")}, "does not guard"),
-            "no repository guard": ({".github/workflows/nightly-sign.yml": SIGN.replace("storytold/gridcraft", "storytold/other")}, "does not guard"),
-            "no app-name": ({".github/workflows/nightly-sign.yml": SIGN.replace("app-name: gridcraft", "app-name: photocraft")}, "app-name"),
+            "no repository guard": ({".github/workflows/nightly-sign.yml": SIGN.replace("SMozaff/mozaffcells", "SMozaff/other")}, "does not guard"),
+            "no app-name": ({".github/workflows/nightly-sign.yml": SIGN.replace("app-name: mozaffcells", "app-name: photocraft")}, "app-name"),
             "branch pin": ({".github/workflows/nightly.yml": NIGHTLY.replace(PIN, "feature")}, "not a full SHA or main"),
             "pin mismatch": ({".github/nightly-signing-policy.json": json.dumps({**POLICY, "signer_tooling_revision": "e" * 40})}, "pins differ"),
             "release policy": ({".github/nightly-signing-policy.json": json.dumps({**POLICY, "release_branch": "release"})}, "release_branch"),
@@ -303,7 +303,7 @@ class SettingsTests(unittest.TestCase):
             "unguarded release.yml": ({}, "binds environment 'release' without the stable-only guard"),
             "unguarded gate.yml": ({}, "gate.yml@main job t binds environment"),
             "nested unguarded": ({}, "inner.yml@main job i binds environment"),
-            "nested outside": ({}, "outside storytold/craft-common-actions"),
+            "nested outside": ({}, "outside SMozaff/craft-common-actions"),
             "malformed policy": ({".github/nightly-signing-policy.json": "[]"}, "is not an object"),
             "policy not json": ({".github/nightly-signing-policy.json": "{"}, "is not JSON"),
             "bad yaml": ({".github/workflows/x.yml": "jobs: [\n"}, "not valid YAML"),
@@ -329,7 +329,7 @@ class SettingsTests(unittest.TestCase):
         fake.cca[".github/workflows/nightly-release.yml"] = CALLEE.replace("      LINUX_SIGNING_KEY:\n        required: false\n", "")
         with patch.object(s, "gh", fake):
             with self.assertRaisesRegex(s.Refuse, r"does not declare \['LINUX_SIGNING_KEY'\]"):
-                s.check_tree("gridcraft", MAIN)
+                s.check_tree("mozaffcells", MAIN)
 
     def test_clean_tree_passes_and_local_callees_are_checked_in_the_listing(self):
         fake = FakeGitHub()
@@ -341,7 +341,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_unpinned_release_yml_warns_by_default_and_refuses_with_the_flag(self):
         out = self.closure(FakeGitHub())
-        self.assertIn("WARN   gridcraft release.yml calls release.yml@main, not a full SHA", out)
+        self.assertIn("WARN   mozaffcells release.yml calls release.yml@main, not a full SHA", out)
         with patch.dict(s.OPTIONS, {"require_pinned_release": True}):
             with self.assertRaisesRegex(s.Refuse, r"release.yml@main, not a full SHA \(--require-pinned-release\)"):
                 self.closure(FakeGitHub())
@@ -383,11 +383,11 @@ class SettingsTests(unittest.TestCase):
     def test_api_transport_and_json_errors_use_the_rollback_refusal_path(self):
         with patch.object(s.subprocess, "run", side_effect=OSError("CLI I/O failed")), quiet():
             with self.assertRaisesRegex(s.Refuse, "could not read GitHub CLI result"):
-                s.gh("GET", "repos/storytold/gridcraft")
+                s.gh("GET", "repos/SMozaff/mozaffcells")
         result = s.subprocess.CompletedProcess([], 0, stdout="not JSON", stderr="")
         with patch.object(s.subprocess, "run", return_value=result), quiet():
             with self.assertRaisesRegex(s.Refuse, "invalid JSON"):
-                s.gh("GET", "repos/storytold/gridcraft")
+                s.gh("GET", "repos/SMozaff/mozaffcells")
 
     def test_api_arguments_cannot_become_options(self):
         for method, path in (("GET", "--hostname=evil"), ("GET", "-Xrepos/x"), ("GET", "repos/x/../../user"),
@@ -406,47 +406,47 @@ class RulesetTests(unittest.TestCase):
 
     def test_absent_rulesets_are_created_from_the_canonical_bodies(self):
         fake = FakeGitHub(rulesets={})
-        self.assertEqual(self.ensure(fake, ["gridcraft"]), {})
-        self.assertEqual(fake.writes, [("POST", "orgs/storytold/rulesets", body) for body in s.canonical(["gridcraft"], TEAM)])
+        self.assertEqual(self.ensure(fake, ["mozaffcells"]), {})
+        self.assertEqual(fake.writes, [("POST", "orgs/SMozaff/rulesets", body) for body in s.canonical(["mozaffcells"], TEAM)])
 
     def test_widening_keeps_every_repo_already_covered(self):
         fake = FakeGitHub(rulesets=existing_rulesets(["photocraft", "wordcraft"]))
-        before = self.ensure(fake, ["gridcraft"])
+        before = self.ensure(fake, ["mozaffcells"])
         self.assertEqual(before, {s.RULESET_WRITERS: {"photocraft", "wordcraft"}, s.RULESET_HISTORY: {"photocraft", "wordcraft"}})
-        self.assertEqual([w[:2] for w in fake.writes], [("PUT", "orgs/storytold/rulesets/10"), ("PUT", "orgs/storytold/rulesets/11")])
+        self.assertEqual([w[:2] for w in fake.writes], [("PUT", "orgs/SMozaff/rulesets/10"), ("PUT", "orgs/SMozaff/rulesets/11")])
         for method, path, body in fake.writes:
             # The existing ruleset with only its repo list widened: never this run's canonical list alone.
-            self.assertEqual(body["conditions"]["repository_name"]["include"], ["gridcraft", "photocraft", "wordcraft"])
-            self.assertEqual(s.shape(body), s.shape(s.canonical(["gridcraft"], TEAM)[0 if body["name"] == s.RULESET_WRITERS else 1]))
-        self.assertEqual(s.owned_before("gridcraft", before), False)
+            self.assertEqual(body["conditions"]["repository_name"]["include"], ["mozaffcells", "photocraft", "wordcraft"])
+            self.assertEqual(s.shape(body), s.shape(s.canonical(["mozaffcells"], TEAM)[0 if body["name"] == s.RULESET_WRITERS else 1]))
+        self.assertEqual(s.owned_before("mozaffcells", before), False)
         self.assertEqual(s.owned_before("photocraft", before), True)
 
     def test_rulesets_read_back_without_default_parameters_are_canonical(self):
         # GitHub returns the canonical writers ruleset's update rule with no parameters: that is the same ruleset.
-        writers = s.canonical(["gridcraft"], TEAM)[0]
+        writers = s.canonical(["mozaffcells"], TEAM)[0]
         self.assertEqual(s.shape(as_github_returns(writers)), s.shape(writers))
         # A parameter away from its default still differs, so a weakened update rule is never adopted.
         def fetch_and_merge(r):
             next(rule for rule in r["rules"] if rule["type"] == "update")["parameters"] = {"update_allows_fetch_and_merge": True}
         fake = FakeGitHub(rulesets=existing_rulesets(["photocraft"], **{s.RULESET_WRITERS: fetch_and_merge}))
         with self.assertRaisesRegex(s.Refuse, "differs from the canonical one"):
-            self.ensure(fake, ["gridcraft"])
+            self.ensure(fake, ["mozaffcells"])
         self.assertEqual([w for w in fake.writes if w[0] == "PUT"], [])
 
     def test_rulesets_created_by_an_earlier_apply_are_resumed(self):
         # The rulesets an apply creates, read back as GitHub returns them, cover the repos on the next run.
         fake = FakeGitHub(rulesets={})
-        self.ensure(fake, ["gridcraft", "photocraft"])
+        self.ensure(fake, ["mozaffcells", "photocraft"])
         fake.writes.clear()
         with patch.object(s, "gh", fake), quiet():
-            self.assertEqual(s.live_coverage(), {"gridcraft", "photocraft"})
-        self.assertEqual(self.ensure(fake, ["gridcraft", "photocraft"]),
-                         {s.RULESET_WRITERS: {"gridcraft", "photocraft"}, s.RULESET_HISTORY: {"gridcraft", "photocraft"}})
+            self.assertEqual(s.live_coverage(), {"mozaffcells", "photocraft"})
+        self.assertEqual(self.ensure(fake, ["mozaffcells", "photocraft"]),
+                         {s.RULESET_WRITERS: {"mozaffcells", "photocraft"}, s.RULESET_HISTORY: {"mozaffcells", "photocraft"}})
         self.assertEqual(fake.writes, [])
 
     def test_exact_rulesets_write_nothing(self):
-        fake = FakeGitHub(rulesets=existing_rulesets(["gridcraft"]))
-        self.ensure(fake, ["gridcraft"])
+        fake = FakeGitHub(rulesets=existing_rulesets(["mozaffcells"]))
+        self.ensure(fake, ["mozaffcells"])
         self.assertEqual(fake.writes, [])
 
     def test_shape_drift_and_other_selectors_refuse_without_writing(self):
@@ -458,36 +458,36 @@ class RulesetTests(unittest.TestCase):
                                     ("repository_id", s.RULESET_HISTORY, by_id), ("missing rules", s.RULESET_WRITERS, no_rules)):
             fake = FakeGitHub(rulesets=existing_rulesets(["photocraft"], **{name: change}))
             with self.subTest(case=label), self.assertRaisesRegex(s.Refuse, "differs from the canonical one"):
-                self.ensure(fake, ["gridcraft"])
+                self.ensure(fake, ["mozaffcells"])
             self.assertEqual([w for w in fake.writes if w[0] == "PUT" and name in json.dumps(w[2])], [], label)
 
     def test_readback_reports_another_selector_instead_of_failing(self):
         def by_id(r): r["conditions"] = {"ref_name": r["conditions"]["ref_name"], "repository_id": {"repository_ids": [1]}}
-        fake = FakeGitHub(rulesets=existing_rulesets(["gridcraft"], **{s.RULESET_HISTORY: by_id}),
+        fake = FakeGitHub(rulesets=existing_rulesets(["mozaffcells"], **{s.RULESET_HISTORY: by_id}),
                           branch=MAIN, policies=[("release", 1), ("nightly-signer", 2)])
         out = io.StringIO()
         with patch.object(s, "gh", fake), contextlib.redirect_stdout(out):
-            self.assertEqual(s.readback(["gridcraft"]), 1)
+            self.assertEqual(s.readback(["mozaffcells"]), 1)
         self.assertIn(f"{s.RULESET_HISTORY!r} differs", out.getvalue())
 
     def test_unreadable_rulesets_plan_proposes_nothing_and_apply_refuses(self):
         fake = FakeGitHub(rulesets_readable=False)
         out = io.StringIO()
         with patch.object(s, "gh", fake), contextlib.redirect_stdout(out):
-            self.assertIsNone(s.ensure_rulesets(["gridcraft"], False))
+            self.assertIsNone(s.ensure_rulesets(["mozaffcells"], False))
         self.assertIn("undetermined", out.getvalue())
         self.assertEqual(fake.writes, [])
-        self.assertIsNone(s.owned_before("gridcraft", None))
+        self.assertIsNone(s.owned_before("mozaffcells", None))
         with self.assertRaises(s.Refuse):
-            self.ensure(FakeGitHub(rulesets_readable=False), ["gridcraft"], apply=True)
+            self.ensure(FakeGitHub(rulesets_readable=False), ["mozaffcells"], apply=True)
 
     def test_a_branch_in_a_repo_added_this_run_is_not_adopted(self):
-        # Both ruleset names exist, but only for photocraft: gridcraft's existing branch predates its coverage.
+        # Both ruleset names exist, but only for photocraft: mozaffcells's existing branch predates its coverage.
         fake = FakeGitHub(rulesets=existing_rulesets(["photocraft"]), branch=MAIN)
         with patch.object(s, "gh", fake), quiet():
-            before = s.ensure_rulesets(["gridcraft", "photocraft"], True)
+            before = s.ensure_rulesets(["mozaffcells", "photocraft"], True)
             with self.assertRaisesRegex(s.Refuse, "not ours"):
-                s.setup_repo("gridcraft", True, s.owned_before("gridcraft", before))
+                s.setup_repo("mozaffcells", True, s.owned_before("mozaffcells", before))
         self.assertFalse([w for w in fake.writes if "deployment-branch-policies" in w[1]])
 
 
@@ -562,8 +562,8 @@ class CredentialBoundaryTests(unittest.TestCase):
         linux_block = "    secrets:\n      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}\n"
         fake = FakeGitHub(env_secrets=["LINUX_SIGNING_KEY"])
         # Live main can differ in either direction; only the validated signer pin supplies target needs.
-        fake.cca["nightly-apps.json"] = json.dumps({"apps": {"gridcraft": PHOTO_ROW}})
-        fake.cca_refs["nightly-apps.json", PIN] = json.dumps({"apps": {"gridcraft": LINUX_ROW}})
+        fake.cca["nightly-apps.json"] = json.dumps({"apps": {"mozaffcells": PHOTO_ROW}})
+        fake.cca_refs["nightly-apps.json", PIN] = json.dumps({"apps": {"mozaffcells": LINUX_ROW}})
         fake.files[".github/workflows/nightly-sign.yml"] = SIGN.replace(IDENTITY_BLOCK, linux_block)
         self.run_setup(fake)
         self.assertIn(f"repos/{CCA}/contents/nightly-apps.json?ref={PIN}", fake.reads)
@@ -572,7 +572,7 @@ class CredentialBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(s.Refuse, "outside the reviewed set.*APPLE_ID"):
             self.run_setup(fake)
         self.assertEqual(fake.writes, [])
-        # Default fixture: main is Linux-only, but the pinned GridCraft pilot admits all three platforms.
+        # Default fixture: main is Linux-only, but the pinned MozaffCells pilot admits all three platforms.
         self.run_setup(FakeGitHub())
 
     def test_missing_pinned_platform_credentials_refuse_setup_and_readback(self):
@@ -583,14 +583,14 @@ class CredentialBoundaryTests(unittest.TestCase):
         fake.branch, fake.policies = MAIN, [("release", 1), ("nightly-signer", 2)]
         out = io.StringIO()
         with patch.object(s, "gh", fake), contextlib.redirect_stdout(out):
-            self.assertEqual(s.readback(["gridcraft"]), 1)
+            self.assertEqual(s.readback(["mozaffcells"]), 1)
         self.assertIn("missing signing secret names", out.getvalue())
         self.assertEqual(fake.writes, [])
 
     def test_unverified_pinned_targets_refuse_before_writes(self):
         for row in (None, {}, {"targets": []}, {"targets": [None]}, {"targets": [{"target": {"os": "unknown"}}]}):
             fake = FakeGitHub()
-            fake.cca_refs["nightly-apps.json", PIN] = json.dumps({"apps": {"gridcraft": row}})
+            fake.cca_refs["nightly-apps.json", PIN] = json.dumps({"apps": {"mozaffcells": row}})
             with self.subTest(row=row), self.assertRaisesRegex(s.Refuse, "UNVERIFIED signing targets"):
                 self.run_setup(fake)
             self.assertEqual(fake.writes, [])
@@ -602,7 +602,7 @@ class CredentialBoundaryTests(unittest.TestCase):
                 return {"total_count": 1, "branch_policies": [{"id": 1, "name": "release"}]}
             return fake(method, path, *args, **kwargs)
         with patch.object(s, "gh", api), self.assertRaisesRegex(s.Refuse, "UNVERIFIED environment branch admission"):
-            s.env_trust("gridcraft")
+            s.env_trust("mozaffcells")
         self.assertEqual(fake.writes, [])
 
     def test_names_only_and_all_pilot_platforms_are_required_at_environment_scope(self):
@@ -636,7 +636,7 @@ class CredentialBoundaryTests(unittest.TestCase):
                     return fake(method, path, *args, **kwargs)
                 with self.subTest(scope=scope, reply=reply), patch.object(s, "gh", api), quiet():
                     with self.assertRaisesRegex(s.Refuse, "UNVERIFIED"):
-                        s.setup_repo("gridcraft", True, True)
+                        s.setup_repo("mozaffcells", True, True)
                 self.assertEqual(fake.writes, [])
             fake = FakeGitHub()
             def denied(method, path, *args, **kwargs):
@@ -645,7 +645,7 @@ class CredentialBoundaryTests(unittest.TestCase):
                 return fake(method, path, *args, **kwargs)
             with self.subTest(scope=scope), patch.object(s, "gh", denied), quiet():
                 with self.assertRaisesRegex(s.Refuse, "UNVERIFIED"):
-                    s.setup_repo("gridcraft", True, True)
+                    s.setup_repo("mozaffcells", True, True)
             self.assertEqual(fake.writes, [])
 
 
@@ -655,7 +655,7 @@ class AdvanceTests(unittest.TestCase):
 
     def advance(self, fake, sha, apply=True, enable=False):
         with patch.object(s, "gh", fake), quiet():
-            s.advance("gridcraft", sha, apply, enable=enable)
+            s.advance("mozaffcells", sha, apply, enable=enable)
         return fake.writes
 
     def test_activation_resumes_when_the_branch_already_moved(self):
@@ -663,15 +663,15 @@ class AdvanceTests(unittest.TestCase):
         fake = self.fake(branch="b" * 40, workflow_state="disabled_manually")
         writes = self.advance(fake, "b" * 40, enable=True)
         self.assertEqual(fake.workflow_state, "active")
-        self.assertIn(("PUT", "repos/storytold/gridcraft/actions/workflows/nightly-sign.yml/enable", None), writes)
+        self.assertIn(("PUT", "repos/SMozaff/mozaffcells/actions/workflows/nightly-sign.yml/enable", None), writes)
         self.assertNotIn("PATCH", [w[0] for w in writes])
 
     def test_the_signer_workflow_is_found_by_filename(self):
         # A long workflow list cannot hide it: the lookup is by filename, not by the first page.
         fake = self.fake(branch="a" * 40)
         with patch.object(s, "gh", fake):
-            self.assertEqual(s.workflow_state("gridcraft"), "active")
-        self.assertIn("repos/storytold/gridcraft/actions/workflows/nightly-sign.yml", fake.reads)
+            self.assertEqual(s.workflow_state("mozaffcells"), "active")
+        self.assertIn("repos/SMozaff/mozaffcells/actions/workflows/nightly-sign.yml", fake.reads)
 
     def test_advance_preserves_a_disabled_signer(self):
         fake = self.fake(branch="a" * 40, workflow_state="disabled_manually")
@@ -682,7 +682,7 @@ class AdvanceTests(unittest.TestCase):
     def test_fast_forward_to_a_first_parent_main_commit(self):
         fake = self.fake(branch="a" * 40)
         self.assertEqual(self.advance(fake, "b" * 40),
-                         [("PATCH", "repos/storytold/gridcraft/git/refs/heads/nightly-signer", {"sha": "b" * 40, "force": False})])
+                         [("PATCH", "repos/SMozaff/mozaffcells/git/refs/heads/nightly-signer", {"sha": "b" * 40, "force": False})])
         self.assertEqual(fake.branch, "b" * 40)
 
     def test_refusals_write_nothing(self):
@@ -722,7 +722,7 @@ class AdvanceTests(unittest.TestCase):
                     return fake(method, path, *args, **kwargs)
                 with self.subTest(enable=enable, case=label), patch.object(s, "gh", api), quiet():
                     with self.assertRaises(s.Refuse):
-                        s.advance("gridcraft", "b" * 40, True, enable=enable)
+                        s.advance("mozaffcells", "b" * 40, True, enable=enable)
                 self.assertEqual(fake.writes, [], label)
 
     def test_enable_requires_same_reviewed_head_and_checks_main_and_tree(self):
@@ -783,7 +783,7 @@ class AdvanceTests(unittest.TestCase):
                 return fake(method, path, *args, **kwargs)
             with self.subTest(enable=enable), patch.object(s, "gh", api), quiet():
                 with self.assertRaisesRegex(s.Refuse, "UNVERIFIED active signer-run inventory"):
-                    s.advance("gridcraft", "b" * 40, True, enable=enable)
+                    s.advance("mozaffcells", "b" * 40, True, enable=enable)
             self.assertEqual(fake.writes, [])
 
     def test_uncertain_enable_attempts_disable_and_reports_remaining_run_risk(self):
@@ -807,7 +807,7 @@ class AdvanceTests(unittest.TestCase):
                 return fake(method, path, *args, **kwargs)
             with self.subTest(fault=fault), patch.object(s, "gh", api), quiet():
                 with self.assertRaisesRegex(s.Refuse, "PARTIAL.*disabled_manually.*intervening dispatch.*run rollback") as refusal:
-                    s.advance("gridcraft", "b" * 40, True, enable=True)
+                    s.advance("mozaffcells", "b" * 40, True, enable=True)
                 if fault == "admission revoked":
                     self.assertIn("does not admit exactly", str(refusal.exception))
             self.assertEqual(fake.workflow_state, "disabled_manually")
@@ -834,7 +834,7 @@ class AdvanceTests(unittest.TestCase):
                 return fake(method, path, *args, **kwargs)
             with self.subTest(fault=fault), patch.object(s, "gh", api), quiet():
                 with self.assertRaisesRegex(s.Refuse, "PARTIAL.*disable remains UNVERIFIED; signer may remain dispatchable"):
-                    s.advance("gridcraft", "b" * 40, True, enable=True)
+                    s.advance("mozaffcells", "b" * 40, True, enable=True)
             self.assertEqual(disables, 2)
             if fault != "disable readback unreadable":
                 self.assertEqual(fake.workflow_state, "active")
@@ -856,14 +856,14 @@ class AdvanceTests(unittest.TestCase):
                 raise s.Refuse("response lost after disable")
             return fake(method, path, *args, **kwargs)
         with patch.object(s, "gh", api), quiet(), self.assertRaisesRegex(s.Refuse, "best-effort disable read back disabled_manually"):
-            s.advance("gridcraft", "b" * 40, True, enable=True)
+            s.advance("mozaffcells", "b" * 40, True, enable=True)
         self.assertEqual(fake.workflow_state, "disabled_manually")
         self.assertEqual(disables, 2)
 
     def test_active_runs_are_found_on_every_page_and_status(self):
         fake = self.fake(runs={"queued": list(range(1, 151)), "waiting": [500, 3], "in_progress": [501]})
         with patch.object(s, "gh", fake), quiet():
-            self.assertEqual(s.queued_signer_runs("gridcraft"), sorted(set(range(1, 151)) | {500, 501}))
+            self.assertEqual(s.queued_signer_runs("mozaffcells"), sorted(set(range(1, 151)) | {500, 501}))
         self.assertTrue(any("status=queued" in r and "page=2" in r for r in fake.reads))
 
 
@@ -871,7 +871,7 @@ class RollbackTests(unittest.TestCase):
     def rollback(self, fake, apply=True):
         waits = []
         with patch.object(s, "gh", fake), quiet():
-            s.rollback("gridcraft", apply, wait=waits.append)
+            s.rollback("mozaffcells", apply, wait=waits.append)
         return waits
 
     def trusted(self, **overrides):
@@ -880,12 +880,12 @@ class RollbackTests(unittest.TestCase):
     def test_trust_is_revoked_and_verified_before_any_cancellation(self):
         fake = self.trusted(runs={"queued": [5], "in_progress": [6]})
         self.rollback(fake)
-        self.assertEqual(fake.writes[0], ("DELETE", "repos/storytold/gridcraft/environments/release/deployment-branch-policies/2", None))
+        self.assertEqual(fake.writes[0], ("DELETE", "repos/SMozaff/mozaffcells/environments/release/deployment-branch-policies/2", None))
         # The signer workflow is disabled before any cancellation: that is the emergency stop now, and the
         # no-deletion ruleset (no bypass, by design) means the branch cannot be the lever.
-        self.assertEqual(fake.writes[1], ("PUT", "repos/storytold/gridcraft/actions/workflows/11/disable", None))
-        self.assertEqual(sorted(w[1] for w in fake.writes[2:]), ["repos/storytold/gridcraft/actions/runs/5/force-cancel",
-                                                                 "repos/storytold/gridcraft/actions/runs/6/force-cancel"])
+        self.assertEqual(fake.writes[1], ("PUT", "repos/SMozaff/mozaffcells/actions/workflows/11/disable", None))
+        self.assertEqual(sorted(w[1] for w in fake.writes[2:]), ["repos/SMozaff/mozaffcells/actions/runs/5/force-cancel",
+                                                                 "repos/SMozaff/mozaffcells/actions/runs/6/force-cancel"])
         self.assertEqual(fake.workflow_state, "disabled_manually")
         self.assertEqual(fake.policies, [("release", 1)])
         self.assertEqual(fake.runs, {"queued": [], "in_progress": []})
@@ -893,7 +893,7 @@ class RollbackTests(unittest.TestCase):
     def test_the_installed_ruleset_forbids_deletion_so_the_switch_is_the_stop(self):
         # canonical() installs a no-deletion rule with no bypass on the signer branch. That is why rollback
         # must not rely on closing the branch, and why the workflow switch is the stop it uses.
-        writers, history = s.canonical(["gridcraft"], 1)
+        writers, history = s.canonical(["mozaffcells"], 1)
         rules = {rule["type"] for rule in history["rules"]}
         self.assertIn("deletion", rules)
         self.assertEqual(history["bypass_actors"], [])
@@ -910,7 +910,7 @@ class RollbackTests(unittest.TestCase):
         fake = self.trusted(keep_policy=True, runs={"queued": [5]})
         with self.assertRaisesRegex(s.Refuse, "still trusts more than release"):
             self.rollback(fake)
-        self.assertIn(("POST", "repos/storytold/gridcraft/actions/runs/5/force-cancel", None), fake.writes)
+        self.assertIn(("POST", "repos/SMozaff/mozaffcells/actions/runs/5/force-cancel", None), fake.writes)
 
     def test_failed_revocation_and_disable_still_attempt_every_cancellation(self):
         fake = self.trusted(runs={"queued": [5, 6]}, fail_cancel={5}, sticky={5})
@@ -921,7 +921,7 @@ class RollbackTests(unittest.TestCase):
             return fake(method, path, *args, **kwargs)
         with patch.object(s, "gh", api), quiet():
             with self.assertRaisesRegex(s.Refuse, "PARTIAL.*revoking.*could not disable.*cancelling run 5"):
-                s.rollback("gridcraft", True, wait=lambda _: None)
+                s.rollback("mozaffcells", True, wait=lambda _: None)
         self.assertTrue(any(w[1].endswith("/disable") for w in fake.writes))
         self.assertNotIn(6, fake.runs["queued"])
         self.assertIn(5, fake.runs["queued"])
@@ -934,7 +934,7 @@ class RollbackTests(unittest.TestCase):
             return fake(method, path, *args, **kwargs)
         with patch.object(s, "gh", api), quiet():
             with self.assertRaisesRegex(s.Refuse, "PARTIAL.*UNVERIFIED"):
-                s.rollback("gridcraft", True, wait=lambda _: None)
+                s.rollback("mozaffcells", True, wait=lambda _: None)
         self.assertEqual(fake.workflow_state, "disabled_manually")
         self.assertEqual(fake.runs["queued"], [])
 
@@ -971,7 +971,7 @@ class RollbackTests(unittest.TestCase):
                 return fake(method, path, *args, **kwargs)
             with self.subTest(fault=fault), patch.object(s, "gh", api), quiet():
                 with self.assertRaisesRegex(s.Refuse, "PARTIAL.*listing signer runs.*known runs not verified stopped") as refusal:
-                    s.rollback("gridcraft", True, wait=lambda _: None)
+                    s.rollback("mozaffcells", True, wait=lambda _: None)
                 if fault == "later page":
                     self.assertIn("queued page 2: UNVERIFIED", str(refusal.exception))
             self.assertEqual(fake.workflow_state, "disabled_manually")
@@ -990,7 +990,7 @@ class RollbackTests(unittest.TestCase):
                 return {}
             return fake(method, path, *args, **kwargs)
         with patch.object(s, "gh", api), quiet(), self.assertRaisesRegex(s.Refuse, "PARTIAL.*UNVERIFIED"):
-            s.rollback("gridcraft", True, wait=lambda _: None)
+            s.rollback("mozaffcells", True, wait=lambda _: None)
         self.assertEqual(fake.cancels, {8: 1})
         self.assertGreater(inventories, 1)
         self.assertLessEqual(inventories, s.MAX_CANCEL_ROUNDS + 1)
@@ -1013,10 +1013,10 @@ class RollbackTests(unittest.TestCase):
 class StrictParsingTests(unittest.TestCase):
     def setup(self, fake):
         with patch.object(s, "gh", fake), quiet():
-            s.setup_repo("gridcraft", True, False)
+            s.setup_repo("mozaffcells", True, False)
 
     def test_duplicate_keys_are_refused(self):
-        doubled = SIGN + "    with:\n      tooling-revision: " + PIN + "\n      app-name: gridcraft\n"
+        doubled = SIGN + "    with:\n      tooling-revision: " + PIN + "\n      app-name: mozaffcells\n"
         for label, files in (("two with", {".github/workflows/nightly-sign.yml": doubled}),
                              ("two jobs keys", {".github/workflows/ci.yml": CI + "jobs:\n  y:\n    runs-on: x\n"}),
                              ("two jobs", {".github/workflows/ci.yml": CI + "  gate:\n    runs-on: x\n"})):
@@ -1053,7 +1053,7 @@ class ConcurrencyTests(unittest.TestCase):
             if reads["n"] == 3: other_apply(f)  # 2 reads by org_rulesets, then the re-read before the PUT
         fake.ruleset_hook = hook
         with self.assertRaisesRegex(s.Refuse, "changed since this run read it"):
-            self.ensure(fake, ["gridcraft"])
+            self.ensure(fake, ["mozaffcells"])
         self.assertEqual([w for w in fake.writes if w[0] == "PUT"], [])
 
     def test_a_put_that_another_run_overwrote_is_caught(self):
@@ -1065,27 +1065,27 @@ class ConcurrencyTests(unittest.TestCase):
                 for r in f.rulesets.values(): r["conditions"]["repository_name"]["include"] = ["photocraft", "wordcraft"]
         fake.ruleset_hook = hook
         with self.assertRaisesRegex(s.Refuse, "lost repos right after"):
-            self.ensure(fake, ["gridcraft"])
+            self.ensure(fake, ["mozaffcells"])
 
     def test_no_trust_without_live_coverage(self):
         for label, overrides in (("new trust", {}), ("kept trust", {"branch": MAIN, "policies": [("release", 1), ("nightly-signer", 2)]})):
             fake = FakeGitHub(rulesets=existing_rulesets(["photocraft"]), **overrides)
-            with self.subTest(case=label), patch.object(s, "gh", fake), quiet(), self.assertRaisesRegex(s.Refuse, "do not cover gridcraft now"):
-                s.setup_repo("gridcraft", True, True)
+            with self.subTest(case=label), patch.object(s, "gh", fake), quiet(), self.assertRaisesRegex(s.Refuse, "do not cover mozaffcells now"):
+                s.setup_repo("mozaffcells", True, True)
             self.assertFalse([w for w in fake.writes if "deployment-branch-policies" in w[1]], label)
         # A plan does not need the rulesets to exist yet.
         fake = FakeGitHub(rulesets={})
         with patch.object(s, "gh", fake), quiet():
-            s.setup_repo("gridcraft", False, False)
+            s.setup_repo("mozaffcells", False, False)
 
     def test_trusted_but_uncovered_repos_are_found_across_all_apps(self):
         fake = FakeGitHub(rulesets=existing_rulesets(["photocraft"]), policies=[("release", 1), ("nightly-signer", 2)])
         with patch.object(s, "gh", fake), quiet():
-            self.assertEqual(s.uncovered_trust(["gridcraft", "photocraft"]), ["gridcraft"])
-            fake.rulesets = existing_rulesets(["gridcraft", "photocraft"])
-            self.assertEqual(s.uncovered_trust(["gridcraft", "photocraft"]), [])
-            fake.rulesets = existing_rulesets(["gridcraft"], **{s.RULESET_HISTORY: lambda r: r.update(enforcement="evaluate")})
-            self.assertEqual(s.uncovered_trust(["gridcraft"]), ["gridcraft"])  # A drifted ruleset is no coverage.
+            self.assertEqual(s.uncovered_trust(["mozaffcells", "photocraft"]), ["mozaffcells"])
+            fake.rulesets = existing_rulesets(["mozaffcells", "photocraft"])
+            self.assertEqual(s.uncovered_trust(["mozaffcells", "photocraft"]), [])
+            fake.rulesets = existing_rulesets(["mozaffcells"], **{s.RULESET_HISTORY: lambda r: r.update(enforcement="evaluate")})
+            self.assertEqual(s.uncovered_trust(["mozaffcells"]), ["mozaffcells"])  # A drifted ruleset is no coverage.
 
 
 class RollbackFinalReadTests(unittest.TestCase):
@@ -1093,12 +1093,12 @@ class RollbackFinalReadTests(unittest.TestCase):
         fake = FakeGitHub(branch=MAIN, policies=[("release", 1), ("nightly-signer", 2)], runs={"queued": [5]},
                           stop_after={5: s.MAX_CANCEL_ROUNDS})
         with patch.object(s, "gh", fake), quiet():
-            s.rollback("gridcraft", True, wait=lambda seconds: None)
+            s.rollback("mozaffcells", True, wait=lambda seconds: None)
         self.assertEqual(fake.cancels, {5: s.MAX_CANCEL_ROUNDS})
         self.assertEqual(fake.runs["queued"], [])
 
 class MainTests(unittest.TestCase):
-    REG = {"apps": {"gridcraft": LINUX_ROW}}
+    REG = {"apps": {"mozaffcells": LINUX_ROW}}
 
     def main(self, argv, readback_result=0, setup=None, exposed=()):
         with patch.object(s, "registry", return_value=self.REG), patch.object(s, "ensure_rulesets", return_value={}), \
@@ -1109,45 +1109,45 @@ class MainTests(unittest.TestCase):
         return code.exception.code, rb
 
     def test_apply_fails_when_the_final_readback_fails(self):
-        self.assertEqual(self.main(["apply", "--repos", "gridcraft"], readback_result=1)[0], 1)
-        self.assertEqual(self.main(["apply", "--repos", "gridcraft"], readback_result=0)[0], 0)
+        self.assertEqual(self.main(["apply", "--repos", "mozaffcells"], readback_result=1)[0], 1)
+        self.assertEqual(self.main(["apply", "--repos", "mozaffcells"], readback_result=0)[0], 0)
 
     def test_plan_does_not_read_back_and_a_refusal_fails(self):
-        code, rb = self.main(["plan", "--repos", "gridcraft"])
+        code, rb = self.main(["plan", "--repos", "mozaffcells"])
         self.assertEqual(code, 0); rb.assert_not_called()
         def refuse(*args): raise s.Refuse("no")
-        self.assertEqual(self.main(["apply", "--repos", "gridcraft"], setup=refuse)[0], 1)
+        self.assertEqual(self.main(["apply", "--repos", "mozaffcells"], setup=refuse)[0], 1)
 
     def test_apply_fails_when_any_repo_is_trusted_without_coverage(self):
-        self.assertEqual(self.main(["apply", "--repos", "gridcraft"], exposed=["wordcraft"])[0], 1)
+        self.assertEqual(self.main(["apply", "--repos", "mozaffcells"], exposed=["wordcraft"])[0], 1)
 
     def test_an_unexpected_response_refuses_that_repo_and_the_run_goes_on(self):
-        self.REG = {"apps": {"anicraft": LINUX_ROW, "gridcraft": LINUX_ROW}}
+        self.REG = {"apps": {"anicraft": LINUX_ROW, "mozaffcells": LINUX_ROW}}
         seen = []
         def setup(app, *rest):
             seen.append(app)
             if app == "anicraft": raise KeyError("object")
         self.assertEqual(self.main(["apply", "--repos", "all"], setup=setup)[0], 1)
-        self.assertEqual(seen, ["anicraft", "gridcraft"])
+        self.assertEqual(seen, ["anicraft", "mozaffcells"])
 
     def test_repos_and_sha_are_taken_from_trusted_values(self):
-        self.REG = {"apps": {"gridcraft": LINUX_ROW, "wordcraft": LINUX_ROW}}
-        with patch.object(s, "registry", return_value=self.REG), patch.object(sys, "argv", ["x", "plan", "--repos", "gridcraft,evil;rm"]), \
+        self.REG = {"apps": {"mozaffcells": LINUX_ROW, "wordcraft": LINUX_ROW}}
+        with patch.object(s, "registry", return_value=self.REG), patch.object(sys, "argv", ["x", "plan", "--repos", "mozaffcells,evil;rm"]), \
              quiet(), self.assertRaises(SystemExit) as code:
             s.main()
         self.assertIn("not admitted", str(code.exception.code))
         got = []
         with patch.object(s, "registry", return_value=self.REG), patch.object(s, "advance", side_effect=lambda *a: got.append(a)), \
-             patch.object(sys, "argv", ["x", "advance", "--repos", "gridcraft", "--sha", "A" * 40]), quiet(), self.assertRaises(SystemExit):
+             patch.object(sys, "argv", ["x", "advance", "--repos", "mozaffcells", "--sha", "A" * 40]), quiet(), self.assertRaises(SystemExit):
             s.main()
         with patch.object(s, "registry", return_value=self.REG), patch.object(s, "advance", side_effect=lambda *a: got.append(a)), \
-             patch.object(sys, "argv", ["x", "advance", "--repos", "gridcraft", "--sha", "ab" * 20]), quiet():
+             patch.object(sys, "argv", ["x", "advance", "--repos", "mozaffcells", "--sha", "ab" * 20]), quiet():
             s.main()
-        self.assertEqual(got, [("gridcraft", "ab" * 20, False)])
+        self.assertEqual(got, [("mozaffcells", "ab" * 20, False)])
 
     def test_unsafe_scope_override_is_not_an_accepted_command(self):
         with patch.object(s, "registry") as inventory, patch.object(sys, "argv", [
-                "x", "advance", "--repos", "gridcraft", "--sha", MAIN, "--accept-unverified-secrets"]), \
+                "x", "advance", "--repos", "mozaffcells", "--sha", MAIN, "--accept-unverified-secrets"]), \
                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
             s.main()
         self.assertEqual(error.exception.code, 2)
@@ -1155,18 +1155,18 @@ class MainTests(unittest.TestCase):
 
     def test_explicit_enable_cli_passes_reviewed_sha_and_requires_one(self):
         with patch.object(s, "registry", return_value=self.REG), patch.object(s, "advance") as advance, \
-                patch.object(sys, "argv", ["x", "enable", "--repos", "gridcraft", "--sha", MAIN]), quiet():
+                patch.object(sys, "argv", ["x", "enable", "--repos", "mozaffcells", "--sha", MAIN]), quiet():
             s.main()
-        advance.assert_called_once_with("gridcraft", MAIN, False, enable=True)
+        advance.assert_called_once_with("mozaffcells", MAIN, False, enable=True)
         with patch.object(s, "registry", return_value=self.REG), patch.object(s, "advance") as advance, \
-                patch.object(sys, "argv", ["x", "enable", "--repos", "gridcraft"]), quiet(), self.assertRaises(SystemExit):
+                patch.object(sys, "argv", ["x", "enable", "--repos", "mozaffcells"]), quiet(), self.assertRaises(SystemExit):
             s.main()
         advance.assert_not_called()
 
     def test_flag_sets_the_option_for_the_run(self):
         seen = []
         with patch.dict(s.OPTIONS, {"require_pinned_release": False}):
-            self.main(["plan", "--repos", "gridcraft", "--require-pinned-release"], setup=lambda *a: seen.append(s.OPTIONS["require_pinned_release"]))
+            self.main(["plan", "--repos", "mozaffcells", "--require-pinned-release"], setup=lambda *a: seen.append(s.OPTIONS["require_pinned_release"]))
         self.assertEqual(seen, [True])
 
 

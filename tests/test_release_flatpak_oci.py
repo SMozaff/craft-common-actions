@@ -54,7 +54,7 @@ class FlatpakOciPublishTests(unittest.TestCase):
 
     def publish(self, version, ref, **extra):
         env = dict(os.environ, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}", FAKE_LOG=str(self.log),
-                   RELEASE_VERSION=version, ARCH="x86_64", REGISTRY="ghcr.io/storytold/DemoCraft",
+                   RELEASE_VERSION=version, ARCH="x86_64", REGISTRY="ghcr.io/smozaff/DemoCraft",
                    GITHUB_TOKEN="token", GITHUB_ACTOR="bot", GITHUB_REF=ref,
                    TARBALL=f"dist/linux/democraft-{version}-linux-x86_64.tar.gz", **extra)
         return subprocess.run([BASH, "-e", "-c", STEP["run"]], cwd=self.repo, env=env, capture_output=True, text=True)
@@ -66,7 +66,7 @@ class FlatpakOciPublishTests(unittest.TestCase):
         result = self.publish("1.2.0", "refs/heads/release")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.pushed_tags(), ["1.2.0-x86_64", "stable-x86_64"])
-        self.assertIn("docker://ghcr.io/storytold/democraft:stable-x86_64", self.log.read_text())
+        self.assertIn("docker://ghcr.io/smozaff/democraft:stable-x86_64", self.log.read_text())
         manifest = self.repo / "dist/release/democraft-1.2.0-linux-x86_64.oci-manifest.json"
         self.assertEqual(manifest.read_text().strip(), '{"schemaVersion":2}')
 
@@ -78,7 +78,7 @@ class FlatpakOciPublishTests(unittest.TestCase):
                 result = self.publish(version, ref)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(self.pushed_tags(), [f"{version}-x86_64"])
-                self.assertIn("Leaving ghcr.io/storytold/democraft:stable-x86_64 unchanged", result.stdout)
+                self.assertIn("Leaving ghcr.io/smozaff/democraft:stable-x86_64 unchanged", result.stdout)
 
     def test_the_apps_script_only_builds_the_layout(self):
         # An older flatpak-oci.sh moves stable-<arch> itself when given --push, so it must not get it.
@@ -105,34 +105,34 @@ class FlatpakOciPublishTests(unittest.TestCase):
         result = self.publish("1.2.0", "refs/heads/release", DOCKERHUB_USERNAME="user", DOCKERHUB_TOKEN="secret")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         log = self.log.read_text()
-        self.assertIn("docker://ghcr.io/storytold/democraft:1.2.0-x86_64", log)
-        self.assertIn("docker://ghcr.io/storytold/democraft:stable-x86_64", log)
-        self.assertIn("docker://docker.io/storytold/democraft:1.2.0-x86_64", log)
-        self.assertIn("docker://docker.io/storytold/democraft:stable-x86_64", log)
+        self.assertIn("docker://ghcr.io/smozaff/democraft:1.2.0-x86_64", log)
+        self.assertIn("docker://ghcr.io/smozaff/democraft:stable-x86_64", log)
+        self.assertIn("docker://docker.io/SMozaff/democraft:1.2.0-x86_64", log)
+        self.assertIn("docker://docker.io/SMozaff/democraft:stable-x86_64", log)
         self.assertIn("--dest-creds user:secret", log)
 
     def test_dockerhub_credentials_trigger_dual_push_for_prerelease(self):
         result = self.publish("1.2.0-rc.1", "refs/heads/release", DOCKERHUB_USERNAME="user", DOCKERHUB_TOKEN="secret")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         log = self.log.read_text()
-        self.assertIn("docker://ghcr.io/storytold/democraft:1.2.0-rc.1-x86_64", log)
-        self.assertNotIn("docker://ghcr.io/storytold/democraft:stable-x86_64", log)
-        self.assertIn("docker://docker.io/storytold/democraft:1.2.0-rc.1-x86_64", log)
-        self.assertNotIn("docker://docker.io/storytold/democraft:stable-x86_64", log)
+        self.assertIn("docker://ghcr.io/smozaff/democraft:1.2.0-rc.1-x86_64", log)
+        self.assertNotIn("docker://ghcr.io/smozaff/democraft:stable-x86_64", log)
+        self.assertIn("docker://docker.io/SMozaff/democraft:1.2.0-rc.1-x86_64", log)
+        self.assertNotIn("docker://docker.io/SMozaff/democraft:stable-x86_64", log)
 
     def test_a_nightly_build_pushes_nightly_tag_and_leaves_stable_alone(self):
         result = self.publish("1.2.0-nightly.20261123", "refs/heads/main",
                               DOCKERHUB_USERNAME="user", DOCKERHUB_TOKEN="secret")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         log = self.log.read_text()
-        self.assertIn("docker://ghcr.io/storytold/democraft:1.2.0-nightly.20261123-x86_64", log)
-        self.assertIn("docker://ghcr.io/storytold/democraft:nightly-x86_64", log)
-        self.assertNotIn("docker://ghcr.io/storytold/democraft:stable-x86_64", log)
-        self.assertIn("docker://docker.io/storytold/democraft:1.2.0-nightly.20261123-x86_64", log)
-        self.assertIn("docker://docker.io/storytold/democraft:nightly-x86_64", log)
-        self.assertNotIn("docker://docker.io/storytold/democraft:stable-x86_64", log)
-        self.assertNotIn("docker://docker.io/storytold/democraft:stable-x86_64", log)
-        self.assertIn("Leaving docker.io/storytold/democraft:stable-x86_64 unchanged", result.stdout)
+        self.assertIn("docker://ghcr.io/smozaff/democraft:1.2.0-nightly.20261123-x86_64", log)
+        self.assertIn("docker://ghcr.io/smozaff/democraft:nightly-x86_64", log)
+        self.assertNotIn("docker://ghcr.io/smozaff/democraft:stable-x86_64", log)
+        self.assertIn("docker://docker.io/SMozaff/democraft:1.2.0-nightly.20261123-x86_64", log)
+        self.assertIn("docker://docker.io/SMozaff/democraft:nightly-x86_64", log)
+        self.assertNotIn("docker://docker.io/SMozaff/democraft:stable-x86_64", log)
+        self.assertNotIn("docker://docker.io/SMozaff/democraft:stable-x86_64", log)
+        self.assertIn("Leaving docker.io/SMozaff/democraft:stable-x86_64 unchanged", result.stdout)
 
 
 if __name__ == "__main__":

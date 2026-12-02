@@ -59,7 +59,7 @@ class WorkflowReviewTests(unittest.TestCase):
             linux=job(source,'linux')
             self.assertNotIn('${{ false }}',linux.split('    steps:',1)[0])
             self.assertIn("inputs.production-signing == true",linux)
-            self.assertIn("github.repository == 'storytold/photocraft'",linux)
+            self.assertIn("github.repository == 'SMozaff/photocraft'",linux)
             self.assertIn("github.ref == 'refs/heads/main'",linux)
             self.assertIn("inputs.production-signing == true",job((ROOT/'.github/workflows/nightly.yml').read_text(),'build-linux'))
             self.assertIn("python-version: '3.13'",linux)
@@ -87,8 +87,8 @@ class PublicationReceiptReviewTests(unittest.TestCase):
         ownership=patch.dict(os.environ,{'GITHUB_WORKSPACE':str(ROOT.resolve()),'RUNNER_TEMP':str(Path(self.temp.name).resolve())}); ownership.start(); self.addCleanup(ownership.stop)
         self.output=Path(self.temp.name).resolve()/'ownership'
         registry=json.loads((ROOT/'nightly-apps.json').read_text())
-        self.ident,_=n.identity(registry,'photocraft','storytold/photocraft','a'*40,'1.2.3',123,1,1795190400)
-        self.env={'GITHUB_REPOSITORY':'storytold/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
+        self.ident,_=n.identity(registry,'photocraft','SMozaff/photocraft','a'*40,'1.2.3',123,1,1795190400)
+        self.env={'GITHUB_REPOSITORY':'SMozaff/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
         self.release={'id':7,'tag_name':self.ident['tag'],'target_commitish':'a'*40,'prerelease':True,'draft':False}
     def publish(self):
         return publisher.publish_with_receipt(object(),self.ident,{},'unused',guard=lambda:True,policy={},environment=self.env,ownership_directory=self.output)

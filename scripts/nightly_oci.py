@@ -415,7 +415,7 @@ def _verify_and_push_oci(
 
     pushed = []
     registry = f"ghcr.io/{repository.lower()}"
-    gh_user = environment.get("GITHUB_ACTOR") or "storytold"
+    gh_user = environment.get("GITHUB_ACTOR") or "smozaff"
     gh_token = environment.get("GITHUB_TOKEN", "")
     n.require(bool(gh_token), "GITHUB_TOKEN required for GHCR push")
     dh_user = environment.get("DOCKERHUB_USERNAME", "")
@@ -468,7 +468,7 @@ def _verify_and_push_oci(
                 pushed.append(target)
                 if dh_user and dh_token:
                     dh_repo = repository.split("/", 1)[1].lower()
-                    dh_target = f"docker://docker.io/storytold/{dh_repo}:{oci_tag}"
+                    dh_target = f"docker://docker.io/SMozaff/{dh_repo}:{oci_tag}"
                     dh_digest_file = Path(auth_dir) / f"digest-{len(pushed)}.txt"
                     if tag_kind == "nightly" and freshness is not None:
                         freshness()

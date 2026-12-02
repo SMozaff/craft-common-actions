@@ -8,7 +8,7 @@ on:
       repository:
         description: "Repository whose tests are compiled"
         type: string
-        default: "storytold/craft-libs"
+        default: "SMozaff/craft-libs"
       ref:
         description: "Branch, tag or commit to compile"
         type: string

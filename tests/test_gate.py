@@ -27,11 +27,11 @@ LOCK_CHECK = ('if ! git ls-files --error-unmatch -- Cargo.lock > /dev/null || ! 
 SETUP = yaml.load((ROOT / 'actions/gate-setup/action.yml').read_text(), Loader=yaml.BaseLoader)
 SETUP_STEPS = SETUP['runs']['steps']
 RUN_STEP = yaml.load((ROOT / 'actions/gate-run/action.yml').read_text(), Loader=yaml.BaseLoader)['runs']['steps'][0]
-# First-party actions in storytold/craft-common-actions are always referenced at @main.
+# First-party actions in SMozaff/craft-common-actions are always referenced at @main.
 OWN_ACTION_REV = 'main'
 UNREACHED_RS_REV = 'main'
-SETUP_ACTION = 'storytold/craft-common-actions/actions/gate-setup@' + OWN_ACTION_REV
-CACHE = 'storytold/craft-common-actions/actions/rust-cache@main'
+SETUP_ACTION = 'SMozaff/craft-common-actions/actions/gate-setup@' + OWN_ACTION_REV
+CACHE = 'SMozaff/craft-common-actions/actions/rust-cache@main'
 # Pushes to the default branch and opted-in manual runs: the runs that write caches.
 WRITES = ("github.event_name != 'pull_request' && (github.ref_name == github.event.repository.default_branch"
           " || (inputs.cache-save-on-dispatch && github.event_name == 'workflow_dispatch'))")
@@ -348,7 +348,7 @@ class GateWorkflowTests(unittest.TestCase):
         for job, s in all_steps():
             if 'uses' in s:
                 with self.subTest(job=job, uses=s['uses']):
-                    if s['uses'].startswith('storytold/craft-common-actions/'):
+                    if s['uses'].startswith('SMozaff/craft-common-actions/'):
                         self.assertTrue(s['uses'].endswith('@main'))
                     else:
                         self.assertRegex(s['uses'], r'@[0-9a-f]{40}$')
@@ -363,7 +363,7 @@ class GateWorkflowTests(unittest.TestCase):
                 self.assertEqual(trim['if'], "env.CRAFT_CACHE_UNITS != ''")
                 # Deleting stops safely anywhere, so a failed trim must not fail the build or skip the save.
                 self.assertEqual(trim.get('continue-on-error'), 'true')
-                self.assertTrue(trim['uses'].startswith('storytold/craft-common-actions/actions/cache-trim@'))
+                self.assertTrue(trim['uses'].startswith('SMozaff/craft-common-actions/actions/cache-trim@'))
                 self.assertGreater(names.index('Trim the cache entry to this build'), names.index(last_build))
                 later = JOBS[job]['steps'][names.index('Trim the cache entry to this build') + 1:]
                 self.assertFalse([s for s in later if 'gate-run' in s.get('uses', '')])
@@ -371,7 +371,7 @@ class GateWorkflowTests(unittest.TestCase):
     def test_first_party_actions_share_reviewed_revision(self):
         expected = {'select-platforms', 'gate-setup', 'gate-run', 'restore-mtimes', 'cache-trim', 'unreached-rs', 'warm-merge'}
         actual = set()
-        prefix = 'storytold/craft-common-actions/actions/'
+        prefix = 'SMozaff/craft-common-actions/actions/'
         for _, job in JOBS.items():
             for item in job['steps']:
                 uses = item.get('uses', '')
@@ -460,7 +460,7 @@ class GateTimeoutTests(unittest.TestCase):
         self.assertEqual(WORKFLOW['on']['workflow_call']['inputs']['gate-timeout-minutes']['default'], '0')
         self.assertEqual(self.STEP['env'], {'GATE': '${{ inputs.command }}', 'GATE_TIMEOUT': '${{ inputs.timeout-minutes }}'})
         for job_id, s in all_steps():
-            if s.get('uses') == 'storytold/craft-common-actions/actions/gate-run@' + OWN_ACTION_REV:
+            if s.get('uses') == 'SMozaff/craft-common-actions/actions/gate-run@' + OWN_ACTION_REV:
                 with self.subTest(job=job_id, step=s['name']):
                     self.assertEqual(s['with']['timeout-minutes'], '${{ inputs.gate-timeout-minutes }}')
 
@@ -2504,7 +2504,7 @@ class WarmConcurrencyTests(unittest.TestCase):
         context = caller(event=event, cache_name=cache_name, warm_command='cargo test --no-run',
                          cache_save_on_dispatch=True)
         context['inputs'].update({name.replace('_', '-'): value for name, value in inputs.items()})
-        context['github'].update({'workflow_ref': f'storytold/app/.github/workflows/{workflow}@refs/heads/main',
+        context['github'].update({'workflow_ref': f'SMozaff/app/.github/workflows/{workflow}@refs/heads/main',
                                   'run_id': run_id, 'run_attempt': attempt})
         context['needs'] = {'select': {'result': 'success'}}
         context['matrix'] = {'os': os, 'part': 'warm', 'shard': 1}

@@ -9,7 +9,7 @@ jobs:
   diagnostic:
     permissions:
       contents: read
-    uses: storytold/craft-common-actions/.github/workflows/nightly-diagnostics.yml@REVIEWED_PUBLISHED_TOOLING_SHA_REQUIRED
+    uses: SMozaff/craft-common-actions/.github/workflows/nightly-diagnostics.yml@REVIEWED_PUBLISHED_TOOLING_SHA_REQUIRED
     with:
       tooling-revision: REVIEWED_PUBLISHED_TOOLING_SHA_REQUIRED
       app-name: photocraft

@@ -83,7 +83,7 @@ env:
 jobs:
   linux:
     if: >-
-      inputs.production-signing == true && inputs.platform == 'linux-x86_64' && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.platform == 'linux-x86_64' && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -124,7 +124,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -224,7 +224,7 @@ jobs:
 
   macos:
     if: >-
-      inputs.production-signing == true && inputs.platform == 'macos-aarch64' && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.platform == 'macos-aarch64' && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -265,7 +265,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'

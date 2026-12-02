@@ -114,7 +114,7 @@ class SupplyChainOptInTests(unittest.TestCase):
         steps = self.supply["jobs"]["attest"]["steps"]
         self.assertFalse(any(step.get("uses", "").startswith("actions/checkout@") for step in steps))
         attach = next(step for step in steps if step.get("name") == "Attach the SBOM to the draft release")
-        context = {"${{ github.token }}": "token", "${{ github.repository }}": "storytold/photocraft",
+        context = {"${{ github.token }}": "token", "${{ github.repository }}": "SMozaff/photocraft",
                    "${{ inputs.version }}": "1.2.3"}
         with tempfile.TemporaryDirectory(prefix="supply-chain-test-") as directory:
             work = Path(directory)
@@ -134,7 +134,7 @@ class SupplyChainOptInTests(unittest.TestCase):
                                     text=True, capture_output=True, timeout=15)
             self.assertEqual(result.returncode, 0, result)
             self.assertEqual((work / "gh.log").read_text().split(),
-                             ["storytold/photocraft", "release", "upload", "v1.2.3", "sbom.cyclonedx.json", "--clobber"])
+                             ["SMozaff/photocraft", "release", "upload", "v1.2.3", "sbom.cyclonedx.json", "--clobber"])
 
 
 if __name__ == "__main__":

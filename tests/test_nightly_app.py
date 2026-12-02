@@ -262,7 +262,7 @@ import nightly_release_platforms as _plat
 
 VERSION = '1.2.3-nightly.20261122.100.1.gaaaaaaaaaaaa'
 # Apps admitted beside PhotoCraft: a Linux nightly tar row (canonical launcher) plus Windows and macOS rows.
-LINUX_ROWS = ('anicraft', 'cadcraft', 'craft-anything', 'deckcraft', 'designcraft', 'effectcraft', 'figcraft', 'filmcraft', 'gridcraft', 'lightcraft', 'materialcraft', 'pdfcraft', 'soundcraft', 'stencilcraft', 'texturecraft', 'vectorcraft', 'wordcraft')
+LINUX_ROWS = ('anicraft', 'cadcraft', 'craft-anything', 'deckcraft', 'designcraft', 'effectcraft', 'figcraft', 'filmcraft', 'mozaffcells', 'lightcraft', 'materialcraft', 'pdfcraft', 'soundcraft', 'stencilcraft', 'texturecraft', 'vectorcraft', 'wordcraft')
 # Each app's merged nightly packaging on its default branch (paths in that app's repository):
 # display name, the flat Windows GUI exe at the ZIP root (packaging/windows/nightly.ps1 Executables), and
 # the macOS GUI inside its bundle (packaging/macos/nightly-lib.sh MAC_NIGHTLY_APP, nightly_plist.py CFBundleExecutable).
@@ -275,7 +275,7 @@ APP_TABLE = {
     'effectcraft': ('EffectCraft', 'effectcraft.exe', 'EffectCraft Nightly.app/Contents/MacOS/EffectCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
     'figcraft': ('FigCraft', 'figcraft.exe', 'FigCraft Nightly.app/Contents/MacOS/FigCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:22
     'filmcraft': ('FilmCraft', 'filmcraft.exe', 'FilmCraft Nightly.app/Contents/MacOS/FilmCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
-    'gridcraft': ('GridCraft', 'gridcraft.exe', 'GridCraft Nightly.app/Contents/MacOS/GridCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
+    'mozaffcells': ('MozaffCells', 'mozaffcells.exe', 'MozaffCells Nightly.app/Contents/MacOS/MozaffCells'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
     'lightcraft': ('LightCraft', 'lightcraft.exe', 'LightCraft Nightly.app/Contents/MacOS/LightCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
     'materialcraft': ('MaterialCraft', 'materialcraft.exe', 'MaterialCraft Nightly.app/Contents/MacOS/MaterialCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
     'pdfcraft': ('PdfCraft', 'pdfcraft.exe', 'PdfCraft Nightly.app/Contents/MacOS/PdfCraft'),  # packaging/windows/nightly.ps1:20, packaging/macos/nightly-lib.sh:6, packaging/macos/nightly_plist.py:39
@@ -320,7 +320,7 @@ class PhotoCraftUnchangedTests(unittest.TestCase):
     def test_names_identity_assets_and_version_line(self):
         app = names_tool.App('photocraft')
         self.assertEqual((app.display, app.prefix, app.identity, app.repository),
-                         ('PhotoCraft', 'PHOTOCRAFT', 'ai.storyteller.photocraft.nightly', 'storytold/photocraft'))
+                         ('PhotoCraft', 'PHOTOCRAFT', 'ai.storyteller.photocraft.nightly', 'SMozaff/photocraft'))
         self.assertEqual([app.asset_pattern(p) for p in ('windows-x86_64', 'linux-x86_64', 'macos-aarch64')],
                          ['photocraft-{version}-windows-x86_64-nightly.zip', 'photocraft-{version}-linux-x86_64-nightly.tar.gz',
                           'photocraft-{version}-macos-aarch64-nightly.zip'])
@@ -375,15 +375,15 @@ class SecondAppTests(unittest.TestCase):
         env.start(); self.addCleanup(env.stop)
 
     def test_admission_is_an_allowlist_of_reviewed_rows(self):
-        self.assertEqual(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', self.registry), (True, 'admitted'))
-        self.assertTrue(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/release', self.registry, release=True)[0])
-        refused = [('designcraft', 'storytold/photocraft', 'refs/heads/main', self.registry),
+        self.assertEqual(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', self.registry), (True, 'admitted'))
+        self.assertTrue(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/release', self.registry, release=True)[0])
+        refused = [('designcraft', 'SMozaff/photocraft', 'refs/heads/main', self.registry),
                    ('designcraft', 'someone/designcraft', 'refs/heads/main', self.registry),
-                   ('designcraft', 'storytold/designcraft', 'refs/heads/feature', self.registry),
-                   ('craft-launcher', 'storytold/craft-launcher', 'refs/heads/main', REGISTRY),     # no targets
-                   ('craft-launcher', 'storytold/craft-launcher', 'refs/heads/main', self.registry),# no targets
-                   ('not-an-app', 'storytold/not-an-app', 'refs/heads/main', self.registry),
-                   ('../x', 'storytold/x', 'refs/heads/main', self.registry)]
+                   ('designcraft', 'SMozaff/designcraft', 'refs/heads/feature', self.registry),
+                   ('craft-launcher', 'SMozaff/craft-launcher', 'refs/heads/main', REGISTRY),     # no targets
+                   ('craft-launcher', 'SMozaff/craft-launcher', 'refs/heads/main', self.registry),# no targets
+                   ('not-an-app', 'SMozaff/not-an-app', 'refs/heads/main', self.registry),
+                   ('../x', 'SMozaff/x', 'refs/heads/main', self.registry)]
         for args in refused:
             with self.subTest(args=args[:3]):
                 self.assertFalse(names_tool.admit(*args)[0])
@@ -395,20 +395,20 @@ class SecondAppTests(unittest.TestCase):
             if change.get('display_name', '') is None:
                 del registry['apps']['designcraft']['display_name']
             with self.subTest(change=change):
-                self.assertFalse(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)[0])
+                self.assertFalse(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)[0])
 
     def test_admit_cli_outputs(self):
         out = _io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(_io.StringIO()):
-            self.assertEqual(names_tool.main(['admit', '--app-name', 'designcraft', '--repository', 'storytold/designcraft',
+            self.assertEqual(names_tool.main(['admit', '--app-name', 'designcraft', '--repository', 'SMozaff/designcraft',
                                               '--ref', 'refs/heads/main']), 0)
         self.assertIn('ok=true', out.getvalue()); self.assertIn('env-prefix=DESIGNCRAFT', out.getvalue())
         out = _io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(_io.StringIO()):
-            self.assertEqual(names_tool.main(['admit', '--app-name', 'designcraft', '--repository', 'storytold/photocraft',
+            self.assertEqual(names_tool.main(['admit', '--app-name', 'designcraft', '--repository', 'SMozaff/photocraft',
                                               '--ref', 'refs/heads/main']), 0)
             self.assertEqual(names_tool.main(['admit', '--require', '--release-ref', '--app-name', 'designcraft',
-                                              '--repository', 'storytold/photocraft', '--ref', 'refs/heads/release']), 1)
+                                              '--repository', 'SMozaff/photocraft', '--ref', 'refs/heads/release']), 1)
         self.assertEqual(out.getvalue().strip(), 'ok=false')
 
     def test_names_assets_env_and_release_plugins_follow_the_app(self):
@@ -509,17 +509,17 @@ class SecondAppTests(unittest.TestCase):
             registry = second_app_registry()
             registry['apps']['designcraft']['entrypoints']['linux-x86_64'] = entrypoints
             with self.subTest(entrypoints=entrypoints):
-                self.assertEqual(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)[0], ok)
+                self.assertEqual(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)[0], ok)
         registry = second_app_registry()
         registry['apps']['designcraft']['entrypoints']['macos-aarch64']['entrypoint'] = 'DesignCraft Nightly.app/run'
-        self.assertFalse(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)[0])
+        self.assertFalse(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)[0])
 
 
     def test_admission_matches_the_archive_and_plugin_contracts(self):
         def refused(mutate, label):
             registry = second_app_registry(); mutate(registry['apps']['designcraft'])
             with self.subTest(case=label):
-                ok, reason = names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)
+                ok, reason = names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)
                 self.assertFalse(ok, label)
                 return reason
         mac = 'macos-aarch64'; win = 'windows-x86_64'; lin = 'linux-x86_64'
@@ -540,13 +540,13 @@ class SecondAppTests(unittest.TestCase):
         # The whole member name, .exe included, fits windows_unpack's 128 characters.
         refused(set_entry(win, 'a' * 125 + '.exe', 'a' * 125 + '.exe'), '129-character exe')
         registry = second_app_registry(); registry['apps']['designcraft']['entrypoints'][win] = {'entrypoint': 'a' * 124 + '.exe', 'binary': 'a' * 124 + '.exe'}
-        self.assertTrue(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)[0], '128-character exe')
+        self.assertTrue(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)[0], '128-character exe')
         # Valid shapes still pass.
         for label, mutate in (('sibling GUI', set_entry(lin, 'bin/start', 'bin/start-bin')),
                               ('libexec GUI', set_entry(lin, 'bin/start', 'bin/libexec/gui'))):
             registry = second_app_registry(); mutate(registry['apps']['designcraft'])
             with self.subTest(case=label):
-                self.assertTrue(names_tool.admit('designcraft', 'storytold/designcraft', 'refs/heads/main', registry)[0])
+                self.assertTrue(names_tool.admit('designcraft', 'SMozaff/designcraft', 'refs/heads/main', registry)[0])
 
     def test_app_names_keep_every_asset_name_within_the_bound(self):
         longest = 'a' * 32
@@ -673,7 +673,7 @@ class GeneralizedWorkflowTests(unittest.TestCase):
         self.assertEqual(admit['outputs']['ok'], '${{ steps.admit.outputs.ok }}')
         text = (ROOT / '.github/workflows/nightly-unsigned.yml').read_text()
         self.assertNotIn("inputs.app-name == 'photocraft'", text)
-        self.assertNotIn("storytold/photocraft", text)
+        self.assertNotIn("SMozaff/photocraft", text)
         self.assertNotIn('PHOTOCRAFT_', text)
         for name, job in jobs.items():
             if name == 'admit-app' or 'if' not in job or 'needs.admit-app' not in job['if']:
@@ -707,7 +707,7 @@ class RegistryRowsTests(unittest.TestCase):
             with self.subTest(app=app):
                 names = names_tool.App(app, REGISTRY)
                 self.assertEqual(names.identity, f'ai.storyteller.{app}.nightly')
-                self.assertEqual(names.record['repository'], f'storytold/{app}')
+                self.assertEqual(names.record['repository'], f'SMozaff/{app}')
                 for platform in names.platforms:
                     if names.entrypoint(platform) != names.binary(platform):
                         rendered = names_tool.render_launcher(app, platform, REGISTRY).decode()
@@ -739,8 +739,8 @@ class RegistryRowsTests(unittest.TestCase):
                 self.assertEqual(names.platforms, ['linux-x86_64', 'macos-aarch64', 'windows-x86_64'])
                 # The release-ref signer's plug-in check (format, asset name, isolation) for every row.
                 self.assertEqual(_plat.registry_platforms(REGISTRY, app), names.platforms)
-                self.assertTrue(names_tool.admit(app, f'storytold/{app}', 'refs/heads/main', REGISTRY)[0])
-                self.assertTrue(names_tool.admit(app, f'storytold/{app}', 'refs/heads/nightly-signer', REGISTRY, release=True)[0])
+                self.assertTrue(names_tool.admit(app, f'SMozaff/{app}', 'refs/heads/main', REGISTRY)[0])
+                self.assertTrue(names_tool.admit(app, f'SMozaff/{app}', 'refs/heads/nightly-signer', REGISTRY, release=True)[0])
                 record = REGISTRY['apps'][app]
                 for item in record['targets']:
                     platform = f"{item['target']['os']}-{item['target']['arch']}"

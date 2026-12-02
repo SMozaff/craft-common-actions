@@ -144,7 +144,7 @@ class NextestVersionTests(unittest.TestCase):
         # Every gate job installs the tools through the shared setup, which passes them on.
         for job in ('build', 'lint', 'gate'):
             setup = next(step for step in gate['jobs'][job]['steps']
-                         if step.get('uses', '').startswith('storytold/craft-common-actions/actions/gate-setup@'))
+                         if step.get('uses', '').startswith('SMozaff/craft-common-actions/actions/gate-setup@'))
             self.assertEqual(setup['with']['tools'], '${{ inputs.tools }}', job)
         action = yaml.safe_load((ROOT / 'actions/gate-setup/action.yml').read_text())
         installers = [step for step in action['runs']['steps'] if is_install_action(step)]

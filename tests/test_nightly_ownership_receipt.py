@@ -16,8 +16,8 @@ class ReceiptTests(unittest.TestCase):
   self.root=Path(self.temp.name).resolve()
   ownership=patch.dict(os.environ,{'GITHUB_WORKSPACE':str(ROOT.resolve()),'RUNNER_TEMP':str(self.root)})
   ownership.start();self.addCleanup(ownership.stop)
-  self.env={'GITHUB_REPOSITORY':'storytold/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
-  reg=json.loads((ROOT/'nightly-apps.json').read_text());self.ident,_=n.identity(reg,'photocraft','storytold/photocraft','a'*40,'1.2.3',123,1,1795190400)
+  self.env={'GITHUB_REPOSITORY':'SMozaff/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
+  reg=json.loads((ROOT/'nightly-apps.json').read_text());self.ident,_=n.identity(reg,'photocraft','SMozaff/photocraft','a'*40,'1.2.3',123,1,1795190400)
   self.release={'id':7,'tag_name':self.ident['tag'],'target_commitish':'a'*40,'prerelease':True,'draft':False}
  def test_exact_receipt_and_new_directory_only(self):
   with tempfile.TemporaryDirectory(dir=self.root) as tmp:
@@ -28,9 +28,9 @@ class ReceiptTests(unittest.TestCase):
  def test_receipt_is_bound_to_the_validated_identity_not_nightly_app(self):
   # A stray NIGHTLY_APP after publication must not turn a published release into PublishedWithoutReceipt.
   data=r.receipt(self.ident,self.release,{**self.env,'NIGHTLY_APP':'artcraft'})
-  self.assertEqual((data['app'],data['repository']),('photocraft','storytold/photocraft'))
+  self.assertEqual((data['app'],data['repository']),('photocraft','SMozaff/photocraft'))
   with self.assertRaisesRegex(ValueError,'ownership context mismatch'):
-   r.receipt({**self.ident,'repository':'storytold/artcraft'},self.release,{**self.env,'GITHUB_REPOSITORY':'storytold/artcraft'})
+   r.receipt({**self.ident,'repository':'SMozaff/artcraft'},self.release,{**self.env,'GITHUB_REPOSITORY':'SMozaff/artcraft'})
  def test_pending_reservation_never_creates_the_canonical_receipt(self):
   with tempfile.TemporaryDirectory(dir=self.root) as tmp:
    out=Path(tmp)/'owned'

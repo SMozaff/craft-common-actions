@@ -75,9 +75,9 @@ class PublisherTests(unittest.TestCase):
         owned_temp = patch.dict(os.environ, {"RUNNER_TEMP": tempfile.gettempdir()})
         owned_temp.start(); self.addCleanup(owned_temp.stop)
         self.registry = json.loads((ROOT / "nightly-apps.json").read_text())
-        self.env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "storytold/photocraft",
+        self.env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "SMozaff/photocraft",
                     "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "1234", "GITHUB_RUN_ATTEMPT": "1"}
-        self.ident, self.version = n.identity(self.registry, "photocraft", "storytold/photocraft", "a" * 40, "1.2.3", 1234, 1, 1795190400)
+        self.ident, self.version = n.identity(self.registry, "photocraft", "SMozaff/photocraft", "a" * 40, "1.2.3", 1234, 1, 1795190400)
         self.prepared = {**self.ident, "version": self.version, "ready": True}
         self.metadata = {"NIGHTLY.json": (2, "a" * 64), "SHA256SUMS.txt": (3, "b" * 64), "synthetic-nightly.AppImage": (4, "c" * 64)}
         self.api = FakeAPI(self.ident, self.metadata)
@@ -206,10 +206,10 @@ class PublisherTests(unittest.TestCase):
                 p.prepare_packet(registry, self.prepared, "UNUSED", changed)
 
     def test_official_hosts_and_no_redirects(self):
-        transport = p.HTTPTransport("storytold/photocraft", "FAKE_TOKEN_NOT_A_SECRET")
+        transport = p.HTTPTransport("SMozaff/photocraft", "FAKE_TOKEN_NOT_A_SECRET")
         with patch.object(p.http.client, "HTTPSConnection") as connection:
             with self.assertRaises(n.InvalidNightly):
-                transport.exchange("evil.example", "GET", "/repos/storytold/photocraft/releases")
+                transport.exchange("evil.example", "GET", "/repos/SMozaff/photocraft/releases")
             connection.assert_not_called()
             response = connection.return_value.getresponse.return_value
             response.read.return_value = b"{}"; response.status = 302
@@ -313,7 +313,7 @@ class V4ReservationCases(unittest.TestCase):
         self.assertFalse(any(c[:2] == ("POST", "/releases") for c in self.api.calls))
 
     def test_exact_201_is_required_even_for_other_success_codes(self):
-        transport = p.HTTPTransport("storytold/photocraft", "FAKE_TOKEN_NOT_SECRET")
+        transport = p.HTTPTransport("SMozaff/photocraft", "FAKE_TOKEN_NOT_SECRET")
         body = json.dumps(ref_body(self.api)).encode()
         for status in (200, 202, 204):
             with self.subTest(status=status), patch.object(p.http.client, "HTTPSConnection") as connection:

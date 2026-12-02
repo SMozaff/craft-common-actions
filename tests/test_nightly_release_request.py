@@ -31,11 +31,11 @@ class API:
 
 class RequestTests(unittest.TestCase):
     def setUp(self):
-        self.policy = {'schema': 'craft-nightly-release-policy/v3', 'repository': 'storytold/photocraft',
+        self.policy = {'schema': 'craft-nightly-release-policy/v3', 'repository': 'SMozaff/photocraft',
             'repository_id': 123, 'producer_workflow_id': 91,
             'producer_workflow_path': '.github/workflows/nightly.yml',
             'producer_tooling_revision': 'b'*40,
-            'producer_workflow_ref': 'storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@'+'b'*40,
+            'producer_workflow_ref': 'SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@'+'b'*40,
             'signer_workflow_path': '.github/workflows/nightly-sign.yml', 'signer_tooling_revision': 'c'*40,
             # Synthetic dispatcher identity is explicitly reviewed, never implicitly trusted.
             'release_branch': 'release', 'manual_actors': [],
@@ -50,11 +50,11 @@ class RequestTests(unittest.TestCase):
                     'trust': {'apple_team_id': 'SYNTH12345'}},
                 'linux-x86_64': {'unsigned_artifact_name': 'nightly-unsigned-linux-x86_64',
                     'trust': {'fingerprint': '0123456789ABCDEF0123456789ABCDEF01234567'}}}}
-        self.env = {'GITHUB_REPOSITORY': 'storytold/photocraft', 'GITHUB_REPOSITORY_ID': '123',
+        self.env = {'GITHUB_REPOSITORY': 'SMozaff/photocraft', 'GITHUB_REPOSITORY_ID': '123',
             'GITHUB_REF': 'refs/heads/release', 'GITHUB_REF_TYPE': 'branch',
             'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_RUN_ID': '200', 'GITHUB_RUN_ATTEMPT': '1',
             'GITHUB_SHA': 'd'*40, 'TOOLING_REVISION': 'c'*40,
-            'GITHUB_WORKFLOW_REF': 'storytold/photocraft/.github/workflows/nightly-sign.yml@refs/heads/release',
+            'GITHUB_WORKFLOW_REF': 'SMozaff/photocraft/.github/workflows/nightly-sign.yml@refs/heads/release',
             'GITHUB_TRIGGERING_ACTOR': 'github-actions[bot]'}
         repo = {'full_name': self.policy['repository'], 'id': 123}
         producer = {'id': 100, 'run_attempt': 1, 'run_number': 10, 'workflow_id': 91,
@@ -495,9 +495,9 @@ class RequestTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.verify(result)  # caller is not reusable builder
 
     def test_signed_invocation_attempt_repository_and_run_cannot_be_inferred_from_workflow_sha(self):
-        for invocation in ('https://github.com/storytold/photocraft/actions/runs/100',
-            'https://github.com/storytold/photocraft/actions/runs/100/attempts/2',
-            'https://github.com/storytold/photocraft/actions/runs/101/attempts/1',
+        for invocation in ('https://github.com/SMozaff/photocraft/actions/runs/100',
+            'https://github.com/SMozaff/photocraft/actions/runs/100/attempts/2',
+            'https://github.com/SMozaff/photocraft/actions/runs/101/attempts/1',
             'https://github.com/other/photocraft/actions/runs/100/attempts/1'):
             result=self.result(); result[0]['verificationResult']['statement']['predicate']['runDetails']['metadata']['invocationId']=invocation
             with self.subTest(invocation=invocation), self.assertRaisesRegex(ValueError,'exact invocation'): self.verify(result)
@@ -558,7 +558,7 @@ class RequestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'exact invocation'):
             r.verify_unsigned_attestation(self.policy,request,self.result(),'f'*64)
         results=self.result()
-        results[0]['verificationResult']['statement']['predicate']['runDetails']['metadata']['invocationId']=            'https://github.com/storytold/photocraft/actions/runs/100/attempts/2'
+        results[0]['verificationResult']['statement']['predicate']['runDetails']['metadata']['invocationId']=            'https://github.com/SMozaff/photocraft/actions/runs/100/attempts/2'
         r.verify_unsigned_attestation(self.policy,request,results,'f'*64)
 
     def test_missing_current_actor_signer_context_api_error_and_metadata_disagreement_refuse(self):
@@ -813,7 +813,7 @@ class RequestTests(unittest.TestCase):
         """Move the fixture's policy, signer run and runner context to one signer branch."""
         self.policy['release_branch'] = branch
         self.env['GITHUB_REF'] = 'refs/heads/'+branch
-        self.env['GITHUB_WORKFLOW_REF'] = 'storytold/photocraft/.github/workflows/nightly-sign.yml@refs/heads/'+branch
+        self.env['GITHUB_WORKFLOW_REF'] = 'SMozaff/photocraft/.github/workflows/nightly-sign.yml@refs/heads/'+branch
         for key, row in self.api.rows.items():
             if isinstance(row, dict) and row.get('id') == 200 and 'head_branch' in row:
                 row['head_branch'] = branch
@@ -843,7 +843,7 @@ class RequestTests(unittest.TestCase):
             self.invoke()
 
     def test_main_tooling_revision_and_workflow_ref_admission_and_attestation(self):
-        main_ref = 'storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@main'
+        main_ref = 'SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@main'
         self.policy['producer_tooling_revision'] = 'main'
         self.policy['signer_tooling_revision'] = 'main'
         self.policy['producer_workflow_ref'] = main_ref
@@ -876,7 +876,7 @@ class RequestTests(unittest.TestCase):
 
         # Attestation verification expects @refs/heads/main in buildSignerURI/builder.id and a valid 40-char buildSignerDigest.
         results = self.result()
-        main_builder = 'https://github.com/storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main'
+        main_builder = 'https://github.com/SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main'
         results[0]['verificationResult']['signature']['certificate']['buildSignerURI'] = main_builder
         results[0]['verificationResult']['signature']['certificate']['buildSignerDigest'] = 'b'*40
         results[0]['verificationResult']['statement']['predicate']['runDetails']['builder']['id'] = main_builder

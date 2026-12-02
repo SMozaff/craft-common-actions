@@ -13,11 +13,11 @@ import nightly_prune as p
 import nightly_feed as n
 class CheckpointTests(unittest.TestCase):
  def setUp(self):
-  self.env={'GITHUB_REPOSITORY':'storytold/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
-  self.config={'repository':'storytold/photocraft','repository_id':1,'producer_workflow_id':2,'producer_workflow_path':'.github/workflows/nightly.yml','tooling_workflow_path':'storytold/craft-common-actions/.github/workflows/nightly.yml','allowed_tooling_revisions':['b'*40]}
+  self.env={'GITHUB_REPOSITORY':'SMozaff/photocraft','GITHUB_REF':'refs/heads/main','GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1','TOOLING_REVISION':'b'*40}
+  self.config={'repository':'SMozaff/photocraft','repository_id':1,'producer_workflow_id':2,'producer_workflow_path':'.github/workflows/nightly.yml','tooling_workflow_path':'SMozaff/craft-common-actions/.github/workflows/nightly.yml','allowed_tooling_revisions':['b'*40]}
   self.plan={'schema':'test plan fixture','keep':[7],'candidates':[]};self.plan_bytes=json.dumps(self.plan).encode();self.raw=self.archive(self.plan_bytes)
   self.digest=hashlib.sha256(self.raw).hexdigest()
-  self.run={'id':123,'run_attempt':1,'workflow_id':2,'path':'.github/workflows/nightly.yml','head_branch':'main','head_sha':'a'*40,'event':'workflow_dispatch','repository':{'id':1,'full_name':'storytold/photocraft'},'head_repository':{'id':1,'full_name':'storytold/photocraft'},'referenced_workflows':[{'path':self.config['tooling_workflow_path']+'@'+'b'*40,'sha':'b'*40}],'created_at':'2026-11-21T12:00:00Z'}
+  self.run={'id':123,'run_attempt':1,'workflow_id':2,'path':'.github/workflows/nightly.yml','head_branch':'main','head_sha':'a'*40,'event':'workflow_dispatch','repository':{'id':1,'full_name':'SMozaff/photocraft'},'head_repository':{'id':1,'full_name':'SMozaff/photocraft'},'referenced_workflows':[{'path':self.config['tooling_workflow_path']+'@'+'b'*40,'sha':'b'*40}],'created_at':'2026-11-21T12:00:00Z'}
   self.artifact={'id':3,'name':'nightly-prune-plan-123-1','expired':False,'size_in_bytes':len(self.raw),'digest':'sha256:'+self.digest,'workflow_run':{'id':123,'repository_id':1,'head_repository_id':1,'head_sha':'a'*40,'head_branch':'main'},'created_at':'2026-11-21T12:01:00Z','updated_at':'2026-11-21T12:01:00Z'}
   self.calls=[]
  def archive(self,text,extra=False):

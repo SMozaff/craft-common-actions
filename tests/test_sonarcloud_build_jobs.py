@@ -61,7 +61,7 @@ class SonarCloudBuildJobsTests(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, value in {"1", "2", "3", "4"})
 
     def test_catalog_endpoint_is_only_allowed_for_launcher_compilation(self):
-        endpoint = "${{ github.repository == 'storytold/craft-launcher' && 'getartcraft.com:443' || '' }}"
+        endpoint = "${{ github.repository == 'SMozaff/craft-launcher' && 'getartcraft.com:443' || '' }}"
         for job_name, job in DATA["jobs"].items():
             with self.subTest(job=job_name):
                 runner = _step(job, "Harden runner")["with"]

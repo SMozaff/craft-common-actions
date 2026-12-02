@@ -18,7 +18,7 @@ class SignedFeedTests(unittest.TestCase):
         ownership.start(); self.addCleanup(ownership.stop)
         self.registry = json.loads((ROOT/'nightly-apps.json').read_text())
         self.registry['apps']['photocraft']['targets'] = [{'target':{'os':'linux','arch':'x86_64','format':'tar_gz'},'asset_pattern':'photocraft-{version}-linux-x86_64-nightly.tar.gz','isolation':{'package_identity':'photocraft.nightly','profile_contract':'fixture','profile_version':1,'associations':'none'}}]
-        self.ident,self.version = n.identity(self.registry,'photocraft','storytold/photocraft','a'*40,'1.2.3',123,1,1795190400)
+        self.ident,self.version = n.identity(self.registry,'photocraft','SMozaff/photocraft','a'*40,'1.2.3',123,1,1795190400)
         self.name = 'photocraft-'+self.version+'-linux-x86_64-nightly.tar.gz'
         (self.assets/self.name).write_bytes(b'final signed archive fixture, not a real app')
         (self.assets/(self.name+'.asc')).write_bytes(b'-----BEGIN PGP SIGNATURE-----\nfixture-only-not-valid-crypto\n-----END PGP SIGNATURE-----\n')
@@ -155,7 +155,7 @@ class SignedFeedTests(unittest.TestCase):
 
     def test_v2_backward_compatible_three_artifacts_when_extra_assets_empty(self):
         full_registry = json.loads((ROOT / 'nightly-apps.json').read_text())
-        ident, version = n.identity(full_registry, 'photocraft', 'storytold/photocraft', 'a' * 40, '1.2.3', 123, 1, 1795190400)
+        ident, version = n.identity(full_registry, 'photocraft', 'SMozaff/photocraft', 'a' * 40, '1.2.3', 123, 1, 1795190400)
         win = f'photocraft-{version}-windows-x86_64-nightly.zip'
         lin = f'photocraft-{version}-linux-x86_64-nightly.tar.gz'
         mac = f'photocraft-{version}-macos-aarch64-nightly.zip'

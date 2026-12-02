@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scaffold-flatpak-oci.sh: Scaffold Flatpak OCI export (--oci), the GHCR publishing helper, the
 # bundle's OCI update source (--repo-url) and its signature across Craft applications in the
-# Storytold ecosystem.
+# SMozaff ecosystem.
 #
 # Usage:
 #   scripts/scaffold-flatpak-oci.sh [OPTIONS] [REPO_PATH...]
@@ -204,7 +204,7 @@ EOF
 #   packaging/linux/flatpak-oci.sh [--push] [TARBALL]
 #
 # Environment variables:
-#   REGISTRY       Target registry image (default: ghcr.io/storytold/$pkg)
+#   REGISTRY       Target registry image (default: ghcr.io/smozaff/$pkg)
 #   TAG            Target image tag (default: \$VERSION-\$ARCH, also tags stable-\$ARCH)
 #   GITHUB_TOKEN   Token for GHCR authentication when --push is used
 set -euo pipefail
@@ -238,7 +238,7 @@ echo "==> Building Flatpak OCI layout for \$BASENAME"
 
 [[ -d "\$OUT_OCI" ]] || { echo "error: \$OUT_OCI layout not generated" >&2; exit 1; }
 
-REGISTRY="\${REGISTRY:-ghcr.io/storytold/$pkg}"
+REGISTRY="\${REGISTRY:-ghcr.io/smozaff/$pkg}"
 TAG="\${TAG:-\$VERSION-\$ARCH}"
 
 echo "==> OCI layout ready at \$OUT_OCI (Target: \$REGISTRY:\$TAG)"
@@ -248,7 +248,7 @@ if [[ "\$PUSH" = 1 ]]; then
 
   AUTH_ARGS=()
   if [[ -n "\${GITHUB_TOKEN:-}" ]]; then
-    AUTH_ARGS=(--dest-creds "\${GITHUB_ACTOR:-storytold}:\$GITHUB_TOKEN")
+    AUTH_ARGS=(--dest-creds "\${GITHUB_ACTOR:-smozaff}:\$GITHUB_TOKEN")
   fi
 
   echo "==> Pushing to \$REGISTRY:\$TAG"

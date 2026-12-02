@@ -22,8 +22,8 @@ class NightlyTests(unittest.TestCase):
         ownership = patch.dict(os.environ, {"GITHUB_WORKSPACE": str(ROOT.resolve()), "RUNNER_TEMP": str(self.root)})
         ownership.start(); self.addCleanup(ownership.stop)
         self.registry = {"schema": "craft-nightly-registry/v1", "apps": {"photocraft": {
-            "repository": "storytold/photocraft", "default_branch": "main", "targets": [], "note": "synthetic test fixture only"}}}
-        self.ident, self.version = n.identity(self.registry, "photocraft", "storytold/photocraft", "a" * 40, "1.2.3", 1234, 1, 1795190400)
+            "repository": "SMozaff/photocraft", "default_branch": "main", "targets": [], "note": "synthetic test fixture only"}}}
+        self.ident, self.version = n.identity(self.registry, "photocraft", "SMozaff/photocraft", "a" * 40, "1.2.3", 1234, 1, 1795190400)
         self.name = "photocraft-" + self.version + "-linux-x86_64.AppImage"
         self.payload = b"synthetic payload; not an actual installable app"
         (self.root / self.name).write_bytes(self.payload)
@@ -31,7 +31,7 @@ class NightlyTests(unittest.TestCase):
             "asset_pattern": "photocraft-{version}-linux-x86_64.AppImage",
             "isolation": {"package_identity": "ai.storyteller.photocraft.nightly", "profile_contract": "fixture-only-isolated-profile",
                           "profile_version": 1, "associations": "none"}}
-        self.env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "storytold/photocraft",
+        self.env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "SMozaff/photocraft",
                     "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "1234", "GITHUB_RUN_ATTEMPT": "1"}
 
     def test_owned_metadata_paths_are_not_just_a_filename_allowlist(self):
@@ -216,17 +216,17 @@ class NightlyTests(unittest.TestCase):
     def test_identity_is_immutable_semver_and_full_commit_bound(self):
         self.assertEqual(self.ident["source_commit"], "a" * 40)
         self.assertRegex(self.ident["tag"], r"^v1\.2\.3-nightly\.\d{8}\.1234\.1\.ga{12}$")
-        other, _ = n.identity(self.registry, "photocraft", "storytold/photocraft", "b" * 40, "1.2.3", 1234, 2, 1795190400)
+        other, _ = n.identity(self.registry, "photocraft", "SMozaff/photocraft", "b" * 40, "1.2.3", 1234, 2, 1795190400)
         self.assertNotEqual(other["tag"], self.ident["tag"])
 
     def test_bad_identity_inputs_rejected(self):
         values = ["1.2.3\nforged=true", "01.2.3", "1.2", "1.2.3-rc.1"]
         for value in values:
             with self.subTest(value=value), self.assertRaises(n.InvalidNightly):
-                n.identity(self.registry, "photocraft", "storytold/photocraft", "a" * 40, value, 1, 1, 1795190400)
+                n.identity(self.registry, "photocraft", "SMozaff/photocraft", "a" * 40, value, 1, 1, 1795190400)
         for sha in ("abc", "A" * 40, "a" * 40 + "\n"):
             with self.subTest(sha=sha), self.assertRaises(n.InvalidNightly):
-                n.identity(self.registry, "photocraft", "storytold/photocraft", sha, "1.2.3", 1, 1, 1795190400)
+                n.identity(self.registry, "photocraft", "SMozaff/photocraft", sha, "1.2.3", 1, 1, 1795190400)
 
     def test_unknown_or_cross_repository_app_rejected(self):
         for app, repo in (("solidcraft", "tangency-labs/solidcraft"), ("photocraft", "evil/photocraft")):
@@ -240,7 +240,7 @@ class NightlyTests(unittest.TestCase):
             environment = {**self.env, key: value}
             with self.subTest(key=key, value=value), self.assertRaises(n.InvalidNightly):
                 n.trusted_context(self.registry, "photocraft", environment)
-        self.assertEqual(n.trusted_context(self.registry, "photocraft", self.env)["repository"], "storytold/photocraft")
+        self.assertEqual(n.trusted_context(self.registry, "photocraft", self.env)["repository"], "SMozaff/photocraft")
 
     def test_unverified_profile_never_offers_stable_fallback(self):
         with self.assertRaises(n.Unavailable):
@@ -250,7 +250,7 @@ class NightlyTests(unittest.TestCase):
         self.assertEqual(len(production["apps"]), 20)
         # PhotoCraft's three platforms plus seventeen apps' nightly rows (canonical launcher).
         self.assertEqual([name for name, row in production["apps"].items() if row["targets"]],
-                         sorted(("photocraft",) + ('anicraft', 'cadcraft', 'craft-anything', 'deckcraft', 'designcraft', 'effectcraft', 'figcraft', 'filmcraft', 'gridcraft', 'lightcraft', 'materialcraft', 'pdfcraft', 'soundcraft', 'stencilcraft', 'texturecraft', 'vectorcraft', 'wordcraft')))
+                         sorted(("photocraft",) + ('anicraft', 'cadcraft', 'craft-anything', 'deckcraft', 'designcraft', 'effectcraft', 'figcraft', 'filmcraft', 'mozaffcells', 'lightcraft', 'materialcraft', 'pdfcraft', 'soundcraft', 'stencilcraft', 'texturecraft', 'vectorcraft', 'wordcraft')))
         # One release carries every admitted platform: Windows, Linux and the notarized macOS app.
         self.assertEqual([row["target"] for row in production["apps"]["photocraft"]["targets"]],
                          [{"os": "windows", "arch": "x86_64", "format": "portable_zip"},
@@ -263,7 +263,7 @@ class NightlyTests(unittest.TestCase):
         asset = feed["artifacts"][0]["asset"]
         self.assertEqual(asset["sha256"], hashlib.sha256(self.payload).hexdigest())
         self.assertEqual(asset["size"], len(self.payload))
-        self.assertEqual(asset["url"], f"https://github.com/storytold/photocraft/releases/download/{self.ident['tag']}/{self.name}")
+        self.assertEqual(asset["url"], f"https://github.com/SMozaff/photocraft/releases/download/{self.ident['tag']}/{self.name}")
         self.assertIs(type(feed["published_at"]), int)
         self.assertEqual(feed["artifacts"][0]["isolation"]["profile_version"], 1)
 

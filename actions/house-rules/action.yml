@@ -9,7 +9,7 @@ inputs:
     required: false
     default: "."
   source:
-    description: "Checkout of storytold/craft-contrib with main history"
+    description: "Checkout of SMozaff/craft-contrib with main history"
     required: true
   require-rust:
     description: "Ignored: it applied only to the retired house-rules blocks"

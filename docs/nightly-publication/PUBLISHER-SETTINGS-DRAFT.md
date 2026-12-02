@@ -6,13 +6,13 @@ For exact maintainer UI steps, credential ownership, exposure tradeoffs and the 
 
 ## Immutable releases
 
-For GitHub.com repository `storytold/photocraft`, enable repository release immutability. Current REST endpoint: `PUT /repos/storytold/photocraft/immutable-releases` (no body, Administration write; expected204). Read back `GET /repos/storytold/photocraft/immutable-releases` and record `enabled:true`. Do not use an invented `PATCH /repos/... immutable_releases` field. If organization enforcement applies, record it; do not change organization-wide policy.
+For GitHub.com repository `SMozaff/photocraft`, enable repository release immutability. Current REST endpoint: `PUT /repos/SMozaff/photocraft/immutable-releases` (no body, Administration write; expected204). Read back `GET /repos/SMozaff/photocraft/immutable-releases` and record `enabled:true`. Do not use an invented `PATCH /repos/... immutable_releases` field. If organization enforcement applies, record it; do not change organization-wide policy.
 
 Immutability locks published assets and associated tag. Draft→upload all final signed assets→verify→publish remains mandatory. Deleting an immutable release is permitted, then its tag can be deleted; its name cannot be reused. Keep-seven deletion therefore must delete release first and must never recover by reusing a tag name.
 
 ## Stable-tag ruleset
 
-Proposed exact body: `photocraft-stable-tags.ruleset.json`, for `POST /repos/storytold/photocraft/rulesets` only if no matching existing rule exists; otherwise preserve/reconcile existing rules and update the exact matching ruleset by ID, never create duplicates blindly. Includes `refs/tags/v*`, excludes only `refs/tags/v*-nightly.*`, blocks update and deletion, active, no bypass actors. This conservatively also protects other non-nightly `v` tags, including release candidates; no creation restriction is added. Do not add the nightly bot as a stable-tag bypass. Check existing release tag conventions and effective organization rules before application. Confirm stable tags are protected and exact producer nightly tags remain deletable after their immutable release is removed.
+Proposed exact body: `photocraft-stable-tags.ruleset.json`, for `POST /repos/SMozaff/photocraft/rulesets` only if no matching existing rule exists; otherwise preserve/reconcile existing rules and update the exact matching ruleset by ID, never create duplicates blindly. Includes `refs/tags/v*`, excludes only `refs/tags/v*-nightly.*`, blocks update and deletion, active, no bypass actors. This conservatively also protects other non-nightly `v` tags, including release candidates; no creation restriction is added. Do not add the nightly bot as a stable-tag bypass. Check existing release tag conventions and effective organization rules before application. Confirm stable tags are protected and exact producer nightly tags remain deletable after their immutable release is removed.
 
 ## Protected signing environment
 

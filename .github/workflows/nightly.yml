@@ -82,7 +82,7 @@ env:
 jobs:
   identity:
     if: >-
-      inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -119,7 +119,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -292,7 +292,7 @@ jobs:
       inputs.production-signing == true &&
       needs.identity.outputs.ready == 'true' && needs.build-windows.result == 'success' && needs.build-linux.result == 'success' && needs.build-macos.result == 'success' &&
       needs.identity.outputs.build == 'true' &&
-      github.repository == 'storytold/photocraft' && github.ref == 'refs/heads/main' &&
+      github.repository == 'SMozaff/photocraft' && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
         contains(fromJSON(inputs.manual-actors), github.triggering_actor)))
@@ -324,7 +324,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -563,7 +563,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -701,7 +701,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'

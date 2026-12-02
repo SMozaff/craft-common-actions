@@ -16,7 +16,7 @@ SCRIPT = ACTION_DIR / "check_git_sources.py"
 ACTION = yaml.load((ACTION_DIR / "action.yml").read_text(), Loader=yaml.BaseLoader)
 WORKFLOW = yaml.load((ROOT / ".github/workflows/git-sources.yml").read_text(), Loader=yaml.BaseLoader)
 
-STORYTOLD = "git+https://github.com/storytold/craft-libs?branch=main#0123456789abcdef0123456789abcdef01234567"
+ALLOWED = "git+https://github.com/SMozaff/craft-libs?branch=main#0123456789abcdef0123456789abcdef01234567"
 REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 
 
@@ -76,11 +76,11 @@ class CheckGitSourcesTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(message, result.stdout)
 
-    def test_registry_and_storytold_git_dependencies_pass_and_the_lock_is_checked(self):
-        self.write("Cargo.lock", lock(REGISTRY, STORYTOLD))
+    def test_registry_and_smozaff_git_dependencies_pass_and_the_lock_is_checked(self):
+        self.write("Cargo.lock", lock(REGISTRY, ALLOWED))
         result = self.check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Git dependencies all come from https://github.com/storytold/", result.stdout)
+        self.assertIn("Git dependencies all come from https://github.com/SMozaff/", result.stdout)
         self.assertEqual(self.calls.read_text().splitlines(), ["metadata --locked --format-version 1"])
 
     def test_a_missing_lock_file_fails(self):
@@ -89,16 +89,16 @@ class CheckGitSourcesTests(unittest.TestCase):
 
     def test_a_git_dependency_from_elsewhere_fails_and_names_every_one(self):
         others = ["git+https://github.com/someone/fork?rev=abc#abc", "git+https://gitlab.com/x/y#def"]
-        self.write("Cargo.lock", lock(STORYTOLD, *others))
+        self.write("Cargo.lock", lock(ALLOWED, *others))
         result = self.check()
         for source in others:
-            self.assertFails(result, f"git dependency outside https://github.com/storytold/: {source}")
+            self.assertFails(result, f"git dependency outside https://github.com/SMozaff/: {source}")
         self.assertNotIn("craft-libs", result.stdout)
 
-    def test_a_look_alike_owner_is_not_storytold(self):
-        for source in ("git+https://github.com/storytold-mirror/craft-libs#abc",
-                       "git+https://github.com/storytold.evil/craft-libs#abc",
-                       "git+http://github.com/storytold/craft-libs#abc"):
+    def test_a_look_alike_owner_is_not_smozaff(self):
+        for source in ("git+https://github.com/smozaff-mirror/craft-libs#abc",
+                       "git+https://github.com/smozaff.evil/craft-libs#abc",
+                       "git+http://github.com/SMozaff/craft-libs#abc"):
             with self.subTest(source=source):
                 self.write("Cargo.lock", lock(source))
                 self.assertFails(self.check(), source)
@@ -161,7 +161,7 @@ class CheckGitSourcesWiringTests(unittest.TestCase):
         self.assertNotIn("${{", step["run"])
         self.assertEqual(step["env"]["WORKSPACE_DIR"], "${{ inputs.working-directory }}")
         self.assertEqual(step["env"]["ALLOWED_PREFIX"], "${{ inputs.allowed-prefix }}")
-        self.assertEqual(ACTION["inputs"]["allowed-prefix"]["default"], "git+https://github.com/storytold/")
+        self.assertEqual(ACTION["inputs"]["allowed-prefix"]["default"], "git+https://github.com/SMozaff/")
 
     def test_the_workflow_checks_out_without_credentials_and_runs_the_action(self):
         job = WORKFLOW["jobs"]["git-sources"]
@@ -171,7 +171,7 @@ class CheckGitSourcesWiringTests(unittest.TestCase):
         checkout, check = steps
         self.assertTrue(checkout["uses"].startswith("actions/checkout@"))
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
-        self.assertEqual(check["uses"], "storytold/craft-common-actions/actions/check-git-sources@main")
+        self.assertEqual(check["uses"], "SMozaff/craft-common-actions/actions/check-git-sources@main")
         self.assertEqual(check["with"]["working-directory"], "${{ inputs.working-directory }}")
 
 

@@ -383,7 +383,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("check", "write", "write-agents"))
     parser.add_argument("--directory", default=".")
-    parser.add_argument("--source", required=True, help="checkout of storytold/craft-contrib at main")
+    parser.add_argument("--source", required=True, help="checkout of SMozaff/craft-contrib at main")
     parser.add_argument("--require-rust", action="store_true", help="old format only")
     parser.add_argument("--revision", help="write-agents: full craft-contrib commit SHA on main (default: main's head)")
     args = parser.parse_args(argv)

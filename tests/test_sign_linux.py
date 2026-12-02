@@ -52,7 +52,7 @@ class SignLinuxTests(unittest.TestCase):
         require_agent_socket(self.gnupg)
         # CI sets no GPG_TTY; a value from a local shell would hide rpm's warning.
         self.env = dict({k: v for k, v in os.environ.items() if k != "GPG_TTY"},
-                        GNUPGHOME=str(self.gnupg), OCI_REGISTRY="ghcr.io/storytold/demo")
+                        GNUPGHOME=str(self.gnupg), OCI_REGISTRY="ghcr.io/smozaff/demo")
         self.addCleanup(subprocess.run, ["gpgconf", "--kill", "all"], env=self.env, capture_output=True)
         self.gpg("--passphrase", "", "--quick-gen-key", "Release Test <release@invalid>", "ed25519", "sign", "never")
         listing = self.gpg("--with-colons", "--list-secret-keys").stdout
@@ -121,11 +121,11 @@ class SignLinuxTests(unittest.TestCase):
         self.sign()
         sig = self.dist / "demo-1.0-linux-x86_64.oci.sig"
         manifest = str(self.dist / "demo-1.0-linux-x86_64.oci-manifest.json")
-        ok = subprocess.run(["skopeo", "standalone-verify", manifest, "ghcr.io/storytold/demo", self.env["SIGNING_FPR"], str(sig)],
+        ok = subprocess.run(["skopeo", "standalone-verify", manifest, "ghcr.io/smozaff/demo", self.env["SIGNING_FPR"], str(sig)],
                             env=self.env, capture_output=True, text=True)
         self.assertEqual(ok.returncode, 0, ok.stderr)
         # The identity is part of what is signed: another repository doesn't match.
-        other = subprocess.run(["skopeo", "standalone-verify", manifest, "ghcr.io/storytold/other", self.env["SIGNING_FPR"], str(sig)],
+        other = subprocess.run(["skopeo", "standalone-verify", manifest, "ghcr.io/smozaff/other", self.env["SIGNING_FPR"], str(sig)],
                                env=self.env, capture_output=True, text=True)
         self.assertNotEqual(other.returncode, 0)
 
@@ -171,7 +171,7 @@ class SignLinuxTests(unittest.TestCase):
 class SigningWiringTests(unittest.TestCase):
     def test_the_release_job_signs_with_the_linux_key(self):
         self.assertIn("LINUX_SIGNING_KEY", WORKFLOW["on"]["workflow_call"]["secrets"])
-        draft = next(s for s in WORKFLOW["jobs"]["release"]["steps"] if s.get("uses", "").startswith("storytold/craft-common-actions/actions/draft-release@"))
+        draft = next(s for s in WORKFLOW["jobs"]["release"]["steps"] if s.get("uses", "").startswith("SMozaff/craft-common-actions/actions/draft-release@"))
         self.assertEqual(draft["with"]["signing-key"], "${{ github.ref == 'refs/heads/release' && secrets.LINUX_SIGNING_KEY || '' }}")
         names = [s.get("name") for s in DRAFT["runs"]["steps"]]
         # Embedded signatures change the rpm and deb files, so they come before the checksums.
@@ -184,7 +184,7 @@ class SigningWiringTests(unittest.TestCase):
         self.assertEqual(job["environment"], "${{ !inputs.dry-run && github.ref == 'refs/heads/release' && 'release' || '' }}")
         uses = [s.get("uses", "") for s in job["steps"]]
         names = [s.get("name") for s in job["steps"]]
-        imported = next(i for i, u in enumerate(uses) if u.startswith("storytold/craft-common-actions/actions/import-signing-key@"))
+        imported = next(i for i, u in enumerate(uses) if u.startswith("SMozaff/craft-common-actions/actions/import-signing-key@"))
         self.assertEqual(job["steps"][imported]["with"]["key"], "${{ secrets.LINUX_SIGNING_KEY }}")
         self.assertEqual(job["steps"][imported]["if"], "github.ref == 'refs/heads/release'")
         self.assertEqual(job["env"]["OCI_SIGNATURES_READY"], "${{ vars.LINUX_OCI_SIGNATURES_READY }}")

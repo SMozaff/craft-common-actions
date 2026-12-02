@@ -45,7 +45,7 @@ class APIError(Exception):
 class HTTPTransport:
     """Fixed hosts, no redirects, bounded replies and streamed finite payloads."""
     def __init__(self, repository, token):
-        n.require(repository.startswith("storytold/") and n.NAME.fullmatch(repository.split("/", 1)[1]), "unofficial API repository")
+        n.require(repository.startswith("SMozaff/") and n.NAME.fullmatch(repository.split("/", 1)[1]), "unofficial API repository")
         n.require(bool(token) and "\n" not in token and "\r" not in token, "missing/invalid GitHub token")
         self.prefix = "/repos/" + repository
         self.token = token

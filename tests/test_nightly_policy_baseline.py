@@ -59,13 +59,13 @@ class BaselineTests(unittest.TestCase):
         self.ci.update(created_at='2026-11-21T12:15:00Z')
         self.check.update(id=200,started_at='2026-11-21T12:16:00Z')
         self.base_run={**self.ci,'id':1111,'head_sha':'c'*40,'run_number':16,'created_at':'2026-11-21T09:00:00Z'}
-        self.base_check={**self.check,'id':201,'head_sha':'c'*40,'started_at':'2026-11-21T09:01:00Z','details_url':'https://github.com/storytold/photocraft/actions/runs/1111/job/98'}
-        self.job={'id':99,'run_id':3456,'run_attempt':1,'name':self.check['name'],'head_sha':'a'*40,'status':'completed','conclusion':'success','completed_at':'2026-11-21T12:20:00Z','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/200'}
-        self.base_job={**self.job,'id':98,'run_id':1111,'head_sha':'c'*40,'completed_at':'2026-11-21T10:00:00Z','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/201'}
+        self.base_check={**self.check,'id':201,'head_sha':'c'*40,'started_at':'2026-11-21T09:01:00Z','details_url':'https://github.com/SMozaff/photocraft/actions/runs/1111/job/98'}
+        self.job={'id':99,'run_id':3456,'run_attempt':1,'name':self.check['name'],'head_sha':'a'*40,'status':'completed','conclusion':'success','completed_at':'2026-11-21T12:20:00Z','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/200'}
+        self.base_job={**self.job,'id':98,'run_id':1111,'head_sha':'c'*40,'completed_at':'2026-11-21T10:00:00Z','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/201'}
         self.config['schema']='craft-nightly-publication-policy/v2'
         self.row=self.config['apps']['photocraft']; self.wanted=self.row['required_checks'][0]
         self.wanted.update(workflow_path='.github/workflows/fixture-ci.yml',workflow_blob='d'*40,green_required=True,baseline_job_id=98,baseline_check_id=201,baseline_conclusion='success')
-        self.row['baseline']={'schema':'craft-nightly-main-baseline/v1','repository':'storytold/photocraft','branch':'main','source_commit':'c'*40,'reviewed_at':'2026-11-21T12:00:00Z','expires_at':'2026-11-22T12:00:00Z','runs':[{'workflow_id':72,'id':1111,'attempt':1,'number':16}]}
+        self.row['baseline']={'schema':'craft-nightly-main-baseline/v1','repository':'SMozaff/photocraft','branch':'main','source_commit':'c'*40,'reviewed_at':'2026-11-21T12:00:00Z','expires_at':'2026-11-22T12:00:00Z','runs':[{'workflow_id':72,'id':1111,'attempt':1,'number':16}]}
         self.bind()
         self.api=BaselineAPI(self)
         self.timer=patch.object(p.time,'time',return_value=p.timestamp('2026-11-21T13:00:00Z')); self.timer.start(); self.addCleanup(self.timer.stop)
@@ -119,7 +119,7 @@ class BaselineTests(unittest.TestCase):
         self.api.checks[202]={**self.check,'id':202}
         with self.assertRaisesRegex(ValueError,'coverage drift'): self.gate()
     def test_spoofed_producer_details_url_does_not_exempt_check(self):
-        self.api.checks[202]={**self.check,'id':202,'details_url':'https://github.com/storytold/photocraft/actions/runs/1234/job/999'}
+        self.api.checks[202]={**self.check,'id':202,'details_url':'https://github.com/SMozaff/photocraft/actions/runs/1234/job/999'}
         self.api.jobs[(1234,1)]=[]
         with self.assertRaisesRegex(ValueError,'unverified producer'): self.gate()
     def test_unknown_external_sonar_check_requires_adapter_not_guessed_id(self):
@@ -200,7 +200,7 @@ class BaselineTests(unittest.TestCase):
             self.api.hook=hook
             with self.subTest(status=status),self.assertRaises(APIError): self.gate()
     def test_fixed_host_job_check_urls_refuse_attacker_hosts(self):
-        for url in ('https://api.github.com.evil/repos/storytold/photocraft/check-runs/200','http://api.github.com/repos/storytold/photocraft/check-runs/200','https://api.github.com/repos/fork/photocraft/check-runs/200'):
+        for url in ('https://api.github.com.evil/repos/SMozaff/photocraft/check-runs/200','http://api.github.com/repos/SMozaff/photocraft/check-runs/200','https://api.github.com/repos/fork/photocraft/check-runs/200'):
             self.job['check_run_url']=url
             with self.subTest(url=url),self.assertRaisesRegex(ValueError,'fixed-host'): self.gate()
     def expand_policy_workflows(self,counts):
@@ -219,8 +219,8 @@ class BaselineTests(unittest.TestCase):
                     self.row['baseline']['runs'].append({'workflow_id':workflow,'id':run_id,'attempt':1,'number':16})
                 for number in range(count):
                     ident=run_id*1000+number; check_id=ident+100000000; name=f'quality {index}/{number}'
-                    job={**job_template,'id':ident,'run_id':run_id,'name':name,'check_run_url':f'https://api.github.com/repos/storytold/photocraft/check-runs/{check_id}'}
-                    check={**check_template,'id':check_id,'name':name,'details_url':f'https://github.com/storytold/photocraft/actions/runs/{run_id}/job/{ident}'}
+                    job={**job_template,'id':ident,'run_id':run_id,'name':name,'check_run_url':f'https://api.github.com/repos/SMozaff/photocraft/check-runs/{check_id}'}
+                    check={**check_template,'id':check_id,'name':name,'details_url':f'https://github.com/SMozaff/photocraft/actions/runs/{run_id}/job/{ident}'}
                     jobs.append(job); self.api.checks[check_id]=check
                     if sha=='c'*40:
                         self.row['required_checks'].append({**template,'name':name,'workflow_id':workflow,'workflow_path':path,'baseline_job_id':ident,'baseline_check_id':check_id})
@@ -283,9 +283,9 @@ class BaselineTests(unittest.TestCase):
     def test_prior_successful_run_cannot_be_hidden_by_newer_red_candidate(self):
         self.baseline_red(); self.candidate_red()
         old={**self.ci,'id':2444,'run_number':16,'conclusion':'success'}
-        old_job={**self.job,'id':97,'run_id':2444,'conclusion':'success','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}
+        old_job={**self.job,'id':97,'run_id':2444,'conclusion':'success','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}
         self.api.runs[2444]=old; self.api.jobs[(2444,1)]=[old_job]
-        old_check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/storytold/photocraft/actions/runs/2444/job/97'}
+        old_check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/SMozaff/photocraft/actions/runs/2444/job/97'}
         # filter=latest omits the old check; historical exact-ID reads remain.
         def hook(path):
             if path=='/check-runs/202': return old_check
@@ -294,8 +294,8 @@ class BaselineTests(unittest.TestCase):
     def historical_run(self,conclusion='cancelled'):
         self.baseline_red(); self.candidate_red()
         old={**self.ci,'id':2444,'run_number':16,'conclusion':conclusion}
-        job={**self.job,'id':97,'run_id':2444,'conclusion':'success','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}
-        check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/storytold/photocraft/actions/runs/2444/job/97'}
+        job={**self.job,'id':97,'run_id':2444,'conclusion':'success','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}
+        check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/SMozaff/photocraft/actions/runs/2444/job/97'}
         self.api.runs[2444]=old; self.api.jobs[(2444,1)]=[job]
         self.api.hook=lambda path:check if path=='/check-runs/202' else None
         return old,job,check
@@ -321,15 +321,15 @@ class BaselineTests(unittest.TestCase):
         for obj,key,value in ((job,'head_sha','e'*40),(job,'run_attempt',2),(job,'run_id',1111),
                               (check,'app',{'id':999}),(check,'head_sha','e'*40),
                               (check,'id',999),(check,'conclusion','cancelled'),
-                              (check,'details_url','https://github.com/storytold/photocraft/actions/runs/2444/job/999')):
+                              (check,'details_url','https://github.com/SMozaff/photocraft/actions/runs/2444/job/999')):
             original=copy.deepcopy(obj[key]); obj[key]=value
             with self.subTest(key=key,value=value),self.assertRaises(ValueError): self.gate()
             obj[key]=original
     def test_cancelled_prior_attempt_keeps_completed_success(self):
         self.baseline_red(); self.candidate_red(); self.ci['run_attempt']=2; self.job['run_attempt']=2
         self.api.jobs[(3456,2)]=[self.job]
-        self.api.jobs[(3456,1)]=[{**self.job,'id':97,'run_attempt':1,'conclusion':'success','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}]
-        check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/storytold/photocraft/actions/runs/3456/job/97'}
+        self.api.jobs[(3456,1)]=[{**self.job,'id':97,'run_attempt':1,'conclusion':'success','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}]
+        check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/SMozaff/photocraft/actions/runs/3456/job/97'}
         def hook(path):
             if path=='/check-runs/202': return check
             if path=='/actions/runs/3456/attempts/1': return {**self.ci,'run_attempt':1,'conclusion':'cancelled'}
@@ -393,8 +393,8 @@ class BaselineTests(unittest.TestCase):
     def test_prior_successful_attempt_cannot_be_erased_by_red_rerun(self):
         self.baseline_red(); self.candidate_red(); self.ci['run_attempt']=2; self.job['run_attempt']=2
         self.api.jobs[(3456,2)]=[self.job]
-        earlier_job={**self.job,'id':97,'run_attempt':1,'conclusion':'success','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}
-        earlier_check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/storytold/photocraft/actions/runs/3456/job/97'}
+        earlier_job={**self.job,'id':97,'run_attempt':1,'conclusion':'success','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}
+        earlier_check={**self.check,'id':202,'conclusion':'success','details_url':'https://github.com/SMozaff/photocraft/actions/runs/3456/job/97'}
         self.api.jobs[(3456,1)]=[earlier_job]
         def hook(path):
             if path=='/check-runs/202': return earlier_check
@@ -424,11 +424,11 @@ class BaselineTests(unittest.TestCase):
         self.ci['created_at']='2026-11-21T09:00:00Z'; self.check['started_at']='2026-11-21T09:01:00Z'; self.job['completed_at']='2026-11-21T10:00:00Z'; self.bind()
         self.assertTrue(self.gate())
     def test_producer_exemption_requires_authenticated_job_linkage(self):
-        check={**self.check,'id':202,'name':'nightly build','details_url':'https://github.com/storytold/photocraft/actions/runs/1234/job/102'}
-        job={**self.job,'id':102,'run_id':1234,'name':'nightly build','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}
+        check={**self.check,'id':202,'name':'nightly build','details_url':'https://github.com/SMozaff/photocraft/actions/runs/1234/job/102'}
+        job={**self.job,'id':102,'run_id':1234,'name':'nightly build','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}
         self.api.checks[202]=check; self.api.jobs[(1234,1)]=[job]
         self.assertTrue(self.gate())
-        job['check_run_url']='https://api.github.com/repos/storytold/photocraft/check-runs/999'
+        job['check_run_url']='https://api.github.com/repos/SMozaff/photocraft/check-runs/999'
         with self.assertRaisesRegex(ValueError,'unverified producer'): self.gate()
 
     def test_refresh_requires_authenticated_history_not_just_json(self):
@@ -444,8 +444,8 @@ class BaselineTests(unittest.TestCase):
         p.time.time.return_value=p.timestamp('2026-11-21T14:00:00Z')
         self.bind(); self.api.parents=['e'*40]
         middle={**self.ci,'id':2222,'head_sha':'e'*40,'run_number':16,'created_at':'2026-11-21T09:00:00Z','conclusion':'success'}
-        job={**self.job,'id':97,'run_id':2222,'head_sha':'e'*40,'conclusion':'success','completed_at':'2026-11-21T10:00:00Z','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/202'}
-        check={**self.check,'id':202,'head_sha':'e'*40,'conclusion':'success','started_at':'2026-11-21T09:01:00Z','details_url':'https://github.com/storytold/photocraft/actions/runs/2222/job/97'}
+        job={**self.job,'id':97,'run_id':2222,'head_sha':'e'*40,'conclusion':'success','completed_at':'2026-11-21T10:00:00Z','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/202'}
+        check={**self.check,'id':202,'head_sha':'e'*40,'conclusion':'success','started_at':'2026-11-21T09:01:00Z','details_url':'https://github.com/SMozaff/photocraft/actions/runs/2222/job/97'}
         self.api.runs[2222]=middle; self.api.jobs[(2222,1)]=[job]; self.api.checks[202]=check
         self.api.hook=lambda path:{'sha':'e'*40,'parents':[{'sha':'c'*40}]} if path=='/commits/'+'e'*40 else None
         with self.assertRaisesRegex(ValueError,'intervening recovered main'):
@@ -458,7 +458,7 @@ class BaselineTests(unittest.TestCase):
         for sha,check_id in (('a'*40,203),('c'*40,204)):
             with self.subTest(sha=sha):
                 self.api.runs[5555]={**self.ci,'id':5555,'workflow_id':88,'path':'.github/workflows/nightly-diagnostics.yml','event':'workflow_dispatch','head_sha':sha}
-                self.api.checks[check_id]={**self.check,'id':check_id,'name':'diagnostic / metadata','head_sha':sha,'details_url':'https://github.com/storytold/photocraft/actions/runs/5555/job/301'}
+                self.api.checks[check_id]={**self.check,'id':check_id,'name':'diagnostic / metadata','head_sha':sha,'details_url':'https://github.com/SMozaff/photocraft/actions/runs/5555/job/301'}
                 with self.assertRaisesRegex(ValueError,'coverage drift'): self.gate()
                 self.api.checks.pop(check_id)
     def test_refresh_refuses_baseline_the_runtime_gate_would_reject(self):

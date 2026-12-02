@@ -7,11 +7,11 @@ name: "Docker build"
 # autocraft, and font-preview-service (multi-arch, GHCR and Docker Hub).
 #
 #   docker-publish:
-#     uses: storytold/craft-common-actions/.github/workflows/docker-build.yml@main
+#     uses: SMozaff/craft-common-actions/.github/workflows/docker-build.yml@main
 #     with:
 #       images: |
-#         ghcr.io/storytold/font-preview-service
-#         docker.io/storytold/font-preview-service
+#         ghcr.io/smozaff/font-preview-service
+#         docker.io/SMozaff/font-preview-service
 #     secrets: inherit
 #
 # The caller owns triggers, concurrency and the `packages: write` permission; a

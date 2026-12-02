@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Check that a Cargo workspace builds only from the sources its Cargo.lock names, and that every
-git dependency in it comes from an allowed place (by default github.com/storytold).
+git dependency in it comes from an allowed place (by default github.com/smozaff).
 
 Fails when:
   - Cargo.lock is missing;
@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tomllib
 
-DEFAULT_PREFIX = "git+https://github.com/storytold/"
+DEFAULT_PREFIX = "git+https://github.com/SMozaff/"
 CONFIGS = (".cargo/config", ".cargo/config.toml")
 
 

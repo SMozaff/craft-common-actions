@@ -23,11 +23,11 @@ def release(run, attempt=1, date="20261121", rid=None):
     created = f"{date[:4]}-{date[4:6]}-{date[6:]}T00:00:00Z"
     timestamp = policy.timestamp(created)
     registry = json.loads((ROOT / "nightly-apps.json").read_text())
-    ident, version = n.identity(registry, "photocraft", "storytold/photocraft", SHA, "1.2.3", run, attempt, timestamp)
+    ident, version = n.identity(registry, "photocraft", "SMozaff/photocraft", SHA, "1.2.3", run, attempt, timestamp)
     prepared = {**ident, "version": version, "ready": True}
     record = {"id": run, "number": run, "attempt": attempt, "workflow_id": 99,
               "workflow_path": ".github/workflows/nightly.yml", "source_commit": SHA,
-              "repository": "storytold/photocraft", "event": "schedule", "created_at": created}
+              "repository": "SMozaff/photocraft", "event": "schedule", "created_at": created}
     body = {"schema": "craft-nightly-producer-policy/v6", "identity": prepared,
             "stable_base": {"release_id": 999, "tag": "v1.2.3", "version": "1.2.3"},
             "run": record, "tooling_revision": "b" * 40}
@@ -52,7 +52,7 @@ class MockProvenance(p.PublicationProvenance):
         self.calls.append(row["id"])
         if row["id"] in self.unknown:
             raise p.UnknownProvenance("fixture missing authenticated ref creator")
-        return repository == "storytold/photocraft" and (row["id"], row["tag_name"], row["target_commitish"], bot_id) in self.allowed
+        return repository == "SMozaff/photocraft" and (row["id"], row["tag_name"], row["target_commitish"], bot_id) in self.allowed
 
 
 class FakeAPI:
@@ -68,7 +68,7 @@ class FakeAPI:
                 self.runs[run["id"]] = {"id": run["id"], "run_number": run["number"], "run_attempt": run["attempt"],
                     "workflow_id": run["workflow_id"], "path": run["workflow_path"], "head_sha": SHA,
                     "head_branch": "main", "event": "schedule", "created_at": run["created_at"],
-                    "repository": {"full_name": "storytold/photocraft"}, "head_repository": {"full_name": "storytold/photocraft"}}
+                    "repository": {"full_name": "SMozaff/photocraft"}, "head_repository": {"full_name": "SMozaff/photocraft"}}
         self.calls = []
         self.hook = None
         self.fail = None
@@ -493,13 +493,13 @@ class PruneTests(unittest.TestCase):
         self.assertEqual(self.api.deletes(), [])
 
     def test_direct_transport_stable_tag_delete_is_refused_without_http(self):
-        transport = p.PruneTransport("storytold/photocraft", "FAKE_NOT_A_CREDENTIAL")
+        transport = p.PruneTransport("SMozaff/photocraft", "FAKE_NOT_A_CREDENTIAL")
         with patch("http.client.HTTPSConnection") as connection, self.assertRaisesRegex(n.InvalidNightly, "exact nightly"):
             transport.request("DELETE", "/git/refs/tags/v1.2.3")
         connection.assert_not_called()
 
     def test_delete_transport_exact_empty_204_and_no_redirects(self):
-        transport = p.PruneTransport("storytold/photocraft", "FAKE_NOT_A_CREDENTIAL")
+        transport = p.PruneTransport("SMozaff/photocraft", "FAKE_NOT_A_CREDENTIAL")
         for status, body in ((200, b""), (202, b""), (302, b""), (404, b""), (204, b"x")):
             with self.subTest(status=status, body=body), patch("http.client.HTTPSConnection") as connection:
                 response = connection.return_value.getresponse.return_value

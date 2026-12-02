@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Release many Craft apps at once: scripts/cut_release.py for each, in parallel.
 
-    scripts/release_train.py storytold/pdfcraft storytold/wordcraft ...       # next minor each
+    scripts/release_train.py SMozaff/pdfcraft SMozaff/wordcraft ...       # next minor each
     scripts/release_train.py --all --skip figcraft,soundcraft --publish
     scripts/release_train.py --all --dry-run
 
@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 # Every Craft app with a release.yml calling the shared workflow.
 APPS = [
-    "anicraft", "cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft",
+    "anicraft", "cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "mozaffcells",
     "lightcraft", "materialcraft", "pdfcraft", "photocraft", "soundcraft", "texturecraft", "vectorcraft",
     "wordcraft",
 ]
@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("repos", nargs="*", help="owner/name of each app")
     p.add_argument("--all", action="store_true", help="every app in the list in this script")
     p.add_argument("--skip", default="", help="comma-separated app names to leave out")
-    p.add_argument("--owner", default="storytold")
+    p.add_argument("--owner", default="smozaff")
     p.add_argument("--publish", action="store_true", help="pass --publish: wait and publish each draft")
     p.add_argument("--dry-run", action="store_true", help="pass --dry-run: push nothing")
     p.add_argument("--logs", default="release-train-logs")

@@ -7,9 +7,9 @@ bump goes back to main as a pull request that nothing waits for, so main carries
 version too. With --publish the script waits for release.yml and publishes the draft when every
 job passed and the draft has assets.
 
-    scripts/cut_release.py storytold/pdfcraft                    # next minor, from green main
-    scripts/cut_release.py storytold/pdfcraft --version 0.22.0-rc.1 --publish
-    scripts/cut_release.py storytold/pdfcraft --dry-run          # shows what it would push
+    scripts/cut_release.py SMozaff/pdfcraft                    # next minor, from green main
+    scripts/cut_release.py SMozaff/pdfcraft --version 0.22.0-rc.1 --publish
+    scripts/cut_release.py SMozaff/pdfcraft --dry-run          # shows what it would push
 
 Needs git, an authenticated `gh` whose account may update `release`, and (to check Cargo.lock)
 cargo. Only the Python standard library.
@@ -269,7 +269,7 @@ def wait_and_publish(repo: str, sha: str, tag: str, previous: str = "", allow_fe
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("repo", help="owner/name, e.g. storytold/pdfcraft")
+    p.add_argument("repo", help="owner/name, e.g. SMozaff/pdfcraft")
     p.add_argument("--version", help="the version to release (default: next --part of the last release)")
     p.add_argument("--part", choices=["minor", "patch"], default="minor")
     p.add_argument("--gate-workflow", default="CI", help="workflow whose passing push run marks a releasable commit")
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
             url = sh("gh", "pr", "create", "-R", a.repo, "--base", "main", "--head", f"release-sync-{version}",
                      "--title", f"Release: {title} {tag} on main", "--body",
                      f"Brings the {tag} version bump to main. The release was cut from {sha} with "
-                     f"`scripts/cut_release.py` (storytold/craft-common-actions); this changes only version strings.")
+                     f"`scripts/cut_release.py` (SMozaff/craft-common-actions); this changes only version strings.")
             say(f"sync PR {url}")
             merge = subprocess.run(["gh", "pr", "merge", url, "--auto", "--squash"], capture_output=True, text=True)
             if merge.returncode == 0:

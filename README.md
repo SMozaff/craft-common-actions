@@ -1,6 +1,6 @@
 # artcraft-common-actions
 
-<a href="https://sonarcloud.io/project/overview?id=storytold_craft-common-actions"><img alt="Scanned by SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&logo=sonarqubecloud&logoColor=white"></a>
+<a href="https://sonarcloud.io/project/overview?id=smozaff_craft-common-actions"><img alt="Scanned by SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&logo=sonarqubecloud&logoColor=white"></a>
 
 Reusable GitHub Actions workflows and composite actions for Storyteller / ArtCraft desktop and web applications.
 
@@ -88,7 +88,7 @@ concurrency:
 
 jobs:
   release:
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@main
     with:
       app-name: photocraft
       app-title: PhotoCraft
@@ -134,7 +134,7 @@ The workflow pushes the Flatpak OCI image itself: the app's `packaging/linux/fla
 builds the layout. Every run except a pull request pushes `ghcr.io/<repo>:<version>-<arch>`; only a
 stable version built from the `release` branch also moves `stable-<arch>`, whatever the app's copy
 of the script does with `--push`. When `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` are configured
-(e.g. as organization secrets), the job dual-pushes the OCI layout to `docker.io/storytold/<app>`
+(e.g. as organization secrets), the job dual-pushes the OCI layout to `docker.io/SMozaff/<app>`
 with the same version and stable architecture tags.
 
 The key must sign without a passphrase. Keep the primary key offline and store only a signing
@@ -168,13 +168,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: storytold/craft-common-actions/.github/workflows/refresh-contributors.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/refresh-contributors.yml@main
   release:
     needs: credits
     permissions:
       contents: write
       packages: write
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@main
     with:
       app-name: effectcraft
       app-title: EffectCraft
@@ -231,7 +231,7 @@ For a manual refresh, use Python 3.11+, Git and an authenticated `gh` CLI from a
 this repository:
 
 ```sh
-python3 actions/refresh-contributors/refresh_contributors.py --repo storytold/effectcraft --directory ../effectcraft
+python3 actions/refresh-contributors/refresh_contributors.py --repo SMozaff/effectcraft --directory ../effectcraft
 ```
 
 The target app checkout must contain full history and the intended release commit. Python
@@ -253,7 +253,7 @@ Build provenance, a CycloneDX SBOM, and a Sigstore signature of the published fi
       id-token: write
       attestations: write
       artifact-metadata: write
-    uses: storytold/craft-common-actions/.github/workflows/supply-chain.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/supply-chain.yml@main
     with:
       version: ${{ needs.release.outputs.version }}
 ```
@@ -261,7 +261,7 @@ Build provenance, a CycloneDX SBOM, and a Sigstore signature of the published fi
 After a release that ran the extra job:
 
 ```sh
-gh attestation verify PhotoCraft-1.2.3-macos-universal.zip --owner storytold
+gh attestation verify PhotoCraft-1.2.3-macos-universal.zip --owner smozaff
 ```
 
 The command checks the signature and prints the repository and commit that built the file. The SBOM is attached to the draft release as `sbom.cyclonedx.json`.
@@ -278,7 +278,7 @@ An app pins its craft-i18n commit in `craft-i18n.rev` at its root, one SHA (keep
 build job, here and in `freebsd.yml` and `windows-arm64.yml`, checks out craft-i18n at that SHA
 and builds with `CRAFT_I18N_DIR` and `CRAFT_I18N_REQUIRED=1`. That fails only on a missing or
 invalid craft-i18n checkout; a missing translation never blocks a build, pin bump or release
-(storytold/craft-i18n#20). An app without `craft-i18n.rev` builds as before.
+(SMozaff/craft-i18n#20). An app without `craft-i18n.rev` builds as before.
 
 ### 2. `packaging-lint.yml`
 Lints all packaging configurations and metadata:
@@ -315,7 +315,7 @@ concurrency:
 
 jobs:
   lint:
-    uses: storytold/craft-common-actions/.github/workflows/packaging-lint.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/packaging-lint.yml@main
 ```
 
 ### 3. `windows-arm64.yml`
@@ -358,7 +358,7 @@ permissions:
 
 jobs:
   windows-arm64:
-    uses: storytold/craft-common-actions/.github/workflows/windows-arm64.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/windows-arm64.yml@main
     with:
       app-name: wordcraft
       app-dir: WordCraft
@@ -489,7 +489,7 @@ permissions:
 
 jobs:
   freebsd:
-    uses: storytold/craft-common-actions/.github/workflows/freebsd.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/freebsd.yml@main
     with:
       require-craft-fonts: true
 ```
@@ -525,7 +525,7 @@ concurrency:
 
 jobs:
   nix:
-    uses: storytold/craft-common-actions/.github/workflows/nix.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/nix.yml@main
 ```
 
 ### 6. `gate.yml`
@@ -752,7 +752,7 @@ compiled libraries and unit-test executables, so a change rebuilds only the crat
     permissions:
       actions: write
     steps:
-      - uses: storytold/craft-common-actions/actions/cache-prune@main
+      - uses: SMozaff/craft-common-actions/actions/cache-prune@main
         continue-on-error: true
         with:
           watch: true
@@ -797,7 +797,7 @@ compiled libraries and unit-test executables, so a change rebuilds only the crat
     permissions:
       actions: write
     steps:
-      - uses: storytold/craft-common-actions/actions/cache-prune@main
+      - uses: SMozaff/craft-common-actions/actions/cache-prune@main
         with:
           clear-rolling-on-save: '^gate / cache warm \(ubuntu-'
           rolling-family: v2-rust-gate-crates-Linux-x64
@@ -892,7 +892,7 @@ check, can be a second call with its own `command`, `os`, `tools` and `targets`,
 
 ```yaml
   web:
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/gate.yml@main
     with:
       cache-version: v1-web
       os: '["ubuntu-24.04"]'
@@ -929,7 +929,7 @@ concurrency:
 jobs:
   gate:
     # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/gate.yml@main
     with:
       packages: >-
         pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
@@ -959,7 +959,7 @@ with per-OS environment and a shorter Windows gate (PDFCraft's call):
 ```yaml
 jobs:
   gate:
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/gate.yml@main
     with:
       os: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) && '["ubuntu-24.04","windows-latest"]' || '["ubuntu-24.04"]' }}
       craft-fonts-ref: 3d9ab3a132ed0eff457e424226a435a901da30d3
@@ -993,7 +993,7 @@ SHA256 kept in the action, since its releases publish none; pass `sha256` with a
 ```yaml
 jobs:
   ast-grep:
-    uses: storytold/craft-common-actions/.github/workflows/ast-grep.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/ast-grep.yml@main
 ```
 
 With the config and rules elsewhere, scanning only some paths:
@@ -1001,7 +1001,7 @@ With the config and rules elsewhere, scanning only some paths:
 ```yaml
 jobs:
   ast-grep:
-    uses: storytold/craft-common-actions/.github/workflows/ast-grep.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/ast-grep.yml@main
     with:
       config: lint/sgconfig.yml
       paths: apps crates
@@ -1024,7 +1024,7 @@ that workflow's concurrency group separate from the main gate's, so a label neve
 ```yaml
 jobs:
   windows-scope:
-    uses: storytold/craft-common-actions/.github/workflows/changed-paths.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/changed-paths.yml@main
     with:
       label: full-ci
       paths: |
@@ -1033,7 +1033,7 @@ jobs:
   gate-windows:
     needs: windows-scope
     if: needs.windows-scope.outputs.matched == 'true'
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/gate.yml@main
     with:
       os: '["windows-latest"]'
       windows-command: cargo test -p my-windows-crate
@@ -1042,10 +1042,10 @@ jobs:
 ### 9. `git-sources.yml`
 
 Fails unless the app builds only from what its `Cargo.lock` names, and every git dependency in it
-comes from `github.com/storytold`: `Cargo.lock` exists and is up to date with the manifests
+comes from `github.com/smozaff`: `Cargo.lock` exists and is up to date with the manifests
 (`cargo metadata --locked`), and neither `.cargo/config.toml` nor the legacy `.cargo/config`
 replaces, patches or overrides a source (none of that shows up in `Cargo.lock`). It reports every
-problem it finds. This replaces the "Git dependencies come from storytold" job apps carried in
+problem it finds. This replaces the "Git dependencies come from smozaff" job apps carried in
 their own `ci.yml`, `nix.yml` or `release.yml`; `working-directory` points it at a workspace that
 isn't the repository root.
 
@@ -1053,16 +1053,16 @@ isn't the repository root.
 ```yaml
 jobs:
   git-sources:
-    uses: storytold/craft-common-actions/.github/workflows/git-sources.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/git-sources.yml@main
   release:
     needs: git-sources
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/release.yml@main
 ```
 
 ### 10. `house-rules.yml`
 
 Fails unless `AGENTS.md` carries the shared agent rules from
-[storytold/craft-contrib](https://github.com/storytold/craft-contrib) unchanged: one `craft-agents`
+[SMozaff/craft-contrib](https://github.com/SMozaff/craft-contrib) unchanged: one `craft-agents`
 block holding `standards/app-agents.md` (RFC-0072). The block names the commit it was copied from and
 the SHA-256 of the bytes inside it. The check loads `standards/app-agents.md` at that commit, requires
 the commit to be on `main`, and compares the normalized bytes. An edited block, or a commit that is not
@@ -1079,7 +1079,7 @@ craft-contrib out at `main` with full history.
 ```yaml
 jobs:
   house-rules:
-    uses: storytold/craft-common-actions/.github/workflows/house-rules.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/house-rules.yml@main
     with:
       rust: true
 ```
@@ -1117,11 +1117,11 @@ concurrency:
 
 jobs:
   publish:
-    uses: storytold/craft-common-actions/.github/workflows/docker-build.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/docker-build.yml@main
     with:
       images: |
-        ghcr.io/storytold/artcraft-services
-        docker.io/storytold/artcraft-services
+        ghcr.io/smozaff/artcraft-services
+        docker.io/SMozaff/artcraft-services
       platforms: '[{"platform":"linux/amd64","runner":"github-ubuntu-64core"}]'
       dockerfile: build/service_cpu.Dockerfile
       build-args: |
@@ -1141,8 +1141,8 @@ bounds each platform build; the manifest merge has its own 15-minute limit.
 
 Individual actions are also available for composing custom pipelines:
 
-- `actions/checkout-craft-fonts`: Checks out `storytold/craft-fonts` at a designated ref.
-- `actions/checkout-craft-i18n`: Checks out `storytold/craft-i18n` at the caller's `craft-i18n.rev`, if any, and sets `CRAFT_I18N_DIR` and `CRAFT_I18N_REQUIRED=1`.
+- `actions/checkout-craft-fonts`: Checks out `SMozaff/craft-fonts` at a designated ref.
+- `actions/checkout-craft-i18n`: Checks out `SMozaff/craft-i18n` at the caller's `craft-i18n.rev`, if any, and sets `CRAFT_I18N_DIR` and `CRAFT_I18N_REQUIRED=1`.
 - `actions/resolve-version`: Slices version from `packaging/env.sh` and validates format.
 - `actions/install-wix`: Installs WiX toolset and UI/Util extensions.
 - `actions/install-nfpm`: Installs `nfpm` with strict SHA256 checksum verification.
@@ -1150,7 +1150,7 @@ Individual actions are also available for composing custom pipelines:
 - `actions/install-apt-packages`: Installs the given Ubuntu packages and keeps the downloaded `.deb` files in the Actions cache, so later runs install without the mirror download. By default only pushes to the default branch save the cache; PRs restore it. For an app's CI:
 
   ```yaml
-  - uses: storytold/craft-common-actions/actions/install-apt-packages@main
+  - uses: SMozaff/craft-common-actions/actions/install-apt-packages@main
     with:
       packages: pkg-config libxkbcommon-dev libwayland-dev mesa-vulkan-drivers
   ```
@@ -1165,11 +1165,11 @@ Individual actions are also available for composing custom pipelines:
 - `actions/setup-windows-signing`: Exports the shared Authenticode signing script (`CRAFT_SIGN_SCRIPT`) for the app's packaging step (see "Windows code signing").
 - `actions/ast-grep`: Installs a pinned ast-grep, runs the caller's rule tests and scans with its `sgconfig.yml` (see `ast-grep.yml`).
 - `actions/export-app-build-env`: Sets the app's own `<PREFIX>_VERSION`, `<PREFIX>_BUILD_DATE` and `<PREFIX>_BUILD_SHA` for the steps after it, with the prefix its `packaging/env.sh` reads (or `env-prefix`); its `names` output lists them for a VM's `envs`.
-- `actions/check-git-sources`: The check `git-sources.yml` runs, for a job that has already checked out the app; `allowed-prefix` changes where git dependencies may come from (default `git+https://github.com/storytold/`).
+- `actions/check-git-sources`: The check `git-sources.yml` runs, for a job that has already checked out the app; `allowed-prefix` changes where git dependencies may come from (default `git+https://github.com/SMozaff/`).
 - `actions/rust-cache`: The gate's rust-cache dependency cache, with the key formula in one place. It hashes the canonical root `[profile]` table, then rust-cache keys on the lockfile, member manifests, toolchain, environment, OS and architecture (see "Gate cache reuse"). `save-if` defaults to `false`, so it restores without writing, and only an accepted `true` writes: an empty, whitespace-only or unrecognized value (for example the text of an expression rather than its value) restores only; `job` selects the entry to use, which is the calling job unless an app's own job names the gate's (`job: gate`); `align-environment` keeps the `CARGO_HOME` a toolchain action exports out of the key, and refuses a cargo home other than `~/.cargo`. A self-hosted runner whose `CARGO_HOME` is a crate cache of its own (the cluster runners' node cache) names that directory in `CRAFT_RUNNER_CARGO_HOME`; when the job's `CARGO_HOME` is that directory, with or without `align-environment`, rust-cache gets a job-private directory instead, so it never restores into, prunes or saves the runner's cache, and the entry holds only the target directory. Those entries are keyed apart from GitHub-hosted legs' entries. A `CARGO_HOME` the job sets itself is still refused with `align-environment`. A `CARGO_TARGET_DIR` outside the checkout (such as a short `D:\t` on Windows) is passed to rust-cache as a relative path, so it still restores and saves. A failed job saves nothing unless `cache-on-failure: true`: a job that fails before its test build would otherwise leave a half-filled entry that rust-cache never replaces. `cache-workspace-crates: "true"` uses a rolling entry that also keeps the workspace crates' compiled libraries and unit-test executables: it restores the newest entry under the job's prefix and, where `save-if` allows, saves an entry of the run's own, named after the entry it restored (`<job>-crates-<os>-<arch>-<parent run id>-0`, so a second child of one entry is refused), since rust-cache never replaces an existing key; a saving leg also gets `CRAFT_CACHE_UNITS` for `actions/cache-trim`; `restore: "false"` skips the restore. Pair it with `actions/restore-mtimes`. Use it instead of calling `rust-cache` directly, so a job cannot drift from the gate's key:
 
   ```yaml
-  - uses: storytold/craft-common-actions/actions/rust-cache@main
+  - uses: SMozaff/craft-common-actions/actions/rust-cache@main
     with:
       cache-version: v2 # Match the gate call; bump both together.
       job: gate
@@ -1192,9 +1192,9 @@ Individual actions are also available for composing custom pipelines:
 - `actions/house-rules`: The check `house-rules.yml` runs. `source` is a checkout of craft-contrib with `main` history (refresh `origin/main` before checking; the local `main` ref is used only when `origin/main` is absent, never `HEAD`); `require-rust` applied only to the retired house-rules blocks and is ignored.
 - `actions/sonar-lcov`: The step `sonarcloud.yml` runs on `lcov.info` after either Rust coverage path. Records whose `SF:` paths name the same file once `..` is resolved (a source that two crates compile through `#[path]`) are merged into one, with line, function and branch counts summed and `LF`/`LH`, `FNF`/`FNH` and `BRF`/`BRH` recounted. Counts above 2147483647 are lowered to 2147483647. Other records are written back byte for byte. SonarCloud's Rust sensor keeps only one record per file and reports `Duplicate file`, and it reports `Number format error` for a count that does not fit a 32-bit integer and drops that line's coverage. A report it cannot parse fails the step and is left unchanged.
 
-## Storytold Organization Hosting
+## SMozaff Organization Hosting
 
-This repository is hosted at `storytold/craft-common-actions` for all Storytold / ArtCraft craftapps.
+This repository is hosted at `SMozaff/craft-common-actions` for all SMozaff / ArtCraft craftapps.
 
 ## App-specific packaging checks
 
@@ -1218,7 +1218,7 @@ An app with `packaging/windows/install-policy.json` checks its installer with:
 ```yaml
 jobs:
   windows-install-policy:
-    uses: storytold/craft-common-actions/.github/workflows/windows-install-policy.yml@main
+    uses: SMozaff/craft-common-actions/.github/workflows/windows-install-policy.yml@main
 ```
 
 It installs WiX 5.0.2 and the extensions the policy lists, builds metadata-only MSIs (plain-text
@@ -1234,7 +1234,7 @@ packages. To check the MSI an app's packaging job just built, that job uses the 
 `msi-path`:
 
 ```yaml
-- uses: storytold/craft-common-actions/actions/windows-install-policy@main
+- uses: SMozaff/craft-common-actions/actions/windows-install-policy@main
   with:
     msi-path: dist/MyApp-x64.msi
 ```
@@ -1281,7 +1281,7 @@ Replace the app's import step with the action. It sets the same
 `MACOS_SIGN_IDENTITY` and `MACOS_KEYCHAIN` variables that `package.sh` already reads:
 
 ```yaml
-- uses: storytold/craft-common-actions/actions/import-macos-certificate@main
+- uses: SMozaff/craft-common-actions/actions/import-macos-certificate@main
   with:
     certificate: ${{ secrets.APPLE_CERTIFICATE }}
     certificate-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -1399,7 +1399,7 @@ available and the packaging script calls it with the signing secrets in its own 
 secrets never pass through the action:
 
 ```yaml
-- uses: storytold/craft-common-actions/actions/setup-windows-signing@main
+- uses: SMozaff/craft-common-actions/actions/setup-windows-signing@main
   with:
     product-name: PhotoCraft   # signtool /d; /du defaults to the repository's GitHub URL
 - run: ./packaging/windows/package.ps1 -Arch x64

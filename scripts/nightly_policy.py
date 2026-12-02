@@ -117,7 +117,7 @@ def quality_references(wanted,run=None):
     identities=[]
     for item in expected:
         n.fields(item,{'path','sha'},'reviewed workflow reference')
-        n.require(isinstance(item['path'],str) and re.fullmatch(r'storytold/craft-common-actions/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml@[A-Za-z0-9._/-]+',item['path']) and full_sha(item['sha']),'unreviewed reusable workflow resolution')
+        n.require(isinstance(item['path'],str) and re.fullmatch(r'SMozaff/craft-common-actions/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml@[A-Za-z0-9._/-]+',item['path']) and full_sha(item['sha']),'unreviewed reusable workflow resolution')
         identities.append((item['path'],item['sha']))
     n.require(len(set(identities))==len(identities),'duplicate reviewed workflow reference')
     if run is not None:
@@ -176,7 +176,7 @@ def external_contract(row,policy):
         n.fields(item,{'provider','name','app_id','details_url','baseline_check_id','baseline_conclusion','green_required'},'external check policy')
         n.require(item['provider']=='sonarcloud-code-analysis' and item['name']=='SonarCloud Code Analysis' and
                   type(item['app_id']) is int and item['app_id']==12526 and
-                  isinstance(policy['run']['repository'],str) and re.fullmatch(r'storytold/[a-z0-9][a-z0-9-]*',policy['run']['repository']) and
+                  isinstance(policy['run']['repository'],str) and re.fullmatch(r'SMozaff/[a-z0-9][a-z0-9-]*',policy['run']['repository']) and
                   item['details_url']=='https://sonarcloud.io/dashboard?id='+policy['run']['repository'].replace('/','_')+'&branch=main',
                   'external provider/app/project identity not reviewed')
         n.positive(item['baseline_check_id'],'external baseline check ID')

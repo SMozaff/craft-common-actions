@@ -69,14 +69,14 @@ def receipt_for(release):
 def validate_config(config):
     n.fields(config, CONFIG_FIELDS, "ownership policy")
     n.require(config["schema"] == "craft-nightly-ownership-policy/v1", "unreviewed ownership policy")
-    n.require(isinstance(config["repository"], str) and re.fullmatch(r"storytold/[A-Za-z0-9._-]+", config["repository"]), "unofficial ownership repository")
+    n.require(isinstance(config["repository"], str) and re.fullmatch(r"SMozaff/[A-Za-z0-9._-]+", config["repository"]), "unofficial ownership repository")
     for key in ("repository_id", "bot_id", "producer_workflow_id"):
         n.positive(config[key], key)
     for key in ("publish_job_name", "publish_step_name", "upload_step_name"):
         n.require(isinstance(config[key], str) and 0 < len(config[key]) <= 256 and "\n" not in config[key], "invalid ownership job/step")
     n.require(config["publish_step_name"] != config["upload_step_name"], "publication/upload steps must differ")
     n.require(isinstance(config["producer_workflow_path"], str) and re.fullmatch(r"\.github/workflows/[A-Za-z0-9._-]+\.ya?ml", config["producer_workflow_path"]), "invalid producer workflow path")
-    n.require(isinstance(config["tooling_workflow_path"], str) and re.fullmatch(r"storytold/craft-common-actions/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml", config["tooling_workflow_path"]), "invalid tooling workflow path")
+    n.require(isinstance(config["tooling_workflow_path"], str) and re.fullmatch(r"SMozaff/craft-common-actions/\.github/workflows/[A-Za-z0-9._-]+\.ya?ml", config["tooling_workflow_path"]), "invalid tooling workflow path")
     pins = config["allowed_tooling_revisions"]
     n.require(isinstance(pins, list) and 0 < len(pins) <= 32 and all(isinstance(pin, str) and n.HEX40.fullmatch(pin) and pin != "0"*40 for pin in pins) and len(set(pins)) == len(pins), "reviewed historical tooling pins required")
     return config

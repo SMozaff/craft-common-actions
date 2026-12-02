@@ -308,7 +308,7 @@ mod tests {
     #[test]
     fn macos_prefers_the_published_universal_build() {
         // PhotoCraft v0.9.0's GitHub metadata, trimmed to its desktop DMG.
-        let mut r = crate::release::parse_github_release(include_str!("../tests/fixtures/photocraft-release.json"), "storytold/photocraft").unwrap();
+        let mut r = crate::release::parse_github_release(include_str!("../tests/fixtures/photocraft-release.json"), "SMozaff/photocraft").unwrap();
         // Split builds must not outrank the published universal DMG, even when listed first.
         r.assets.splice(0..0, release(&["photocraft-0.9.0-macos-arm64.dmg", "photocraft-0.9.0-macos-x86_64.dmg"]).assets);
         for arch in [Arch::X64, Arch::Arm64] {
@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn texturecraft_selects_published_desktop_assets() {
         let release =
-            crate::release::parse_github_release(include_str!("../tests/fixtures/texturecraft-release.json"), "storytold/texturecraft").unwrap();
+            crate::release::parse_github_release(include_str!("../tests/fixtures/texturecraft-release.json"), "SMozaff/texturecraft").unwrap();
         for (os, kind, expected) in [
             (Os::Windows, PackageKind::Msi, "texturecraft-0.1.0-windows-x64.msi"),
             (Os::MacOs, PackageKind::Dmg, "texturecraft-0.1.0-macos-universal.dmg"),
@@ -337,7 +337,7 @@ mod tests {
     /// ArtCraft Studio's release fixture resolves the right asset across macOS, Windows, and Linux.
     #[test]
     fn artcraft_studio_selects_published_desktop_assets() {
-        let release = crate::release::parse_github_release(include_str!("../tests/fixtures/artcraft-release.json"), "storytold/artcraft").unwrap();
+        let release = crate::release::parse_github_release(include_str!("../tests/fixtures/artcraft-release.json"), "SMozaff/artcraft").unwrap();
         assert_eq!(release.version, Some(crate::version::Version::new(0, 41, 1)));
         for (os, arch, kind, expected) in [
             (Os::Windows, Arch::X64, PackageKind::Msi, "ArtCraft_0.41.1_x64_en-US.msi"),
@@ -358,7 +358,7 @@ mod tests {
     #[test]
     fn freebsd_picks_the_tarball_for_the_processor() {
         // SoundCraft v0.10.0's GitHub metadata, trimmed to its FreeBSD tarballs.
-        let r = crate::release::parse_github_release(include_str!("../tests/fixtures/soundcraft-release.json"), "storytold/soundcraft").unwrap();
+        let r = crate::release::parse_github_release(include_str!("../tests/fixtures/soundcraft-release.json"), "SMozaff/soundcraft").unwrap();
         let pick = |arch| {
             let platform = Platform { os: Os::FreeBsd, arch };
             pick_asset(&r, &["soundcraft"], platform, platform.default_kinds()).map(|(a, k)| (a.name.as_str(), k))

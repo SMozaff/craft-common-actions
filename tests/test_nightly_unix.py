@@ -37,14 +37,14 @@ class UnixProducerTests(unittest.TestCase):
         self.pending=json.loads((ROOT/'nightly-unix-pending.json').read_text())
         self.registry=json.loads((ROOT/'nightly-apps.json').read_text())
         self.env={'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':'refs/heads/main',
-                  'GITHUB_REPOSITORY':'storytold/photocraft','GITHUB_SHA':'a'*40,
+                  'GITHUB_REPOSITORY':'SMozaff/photocraft','GITHUB_SHA':'a'*40,
                   'GITHUB_RUN_ID':'1234','GITHUB_RUN_ATTEMPT':'1'}
         self.cargo=self.root/'Cargo.toml'
         self.cargo.write_text('[workspace.package]\nversion = "1.2.3"\n')
-        self.env.update(GITHUB_RUN_NUMBER='17',GITHUB_WORKFLOW_REF='storytold/photocraft/.github/workflows/nightly.yml@refs/heads/main',TOOLING_REVISION='b'*40)
+        self.env.update(GITHUB_RUN_NUMBER='17',GITHUB_WORKFLOW_REF='SMozaff/photocraft/.github/workflows/nightly.yml@refs/heads/main',TOOLING_REVISION='b'*40)
         config={'schema':'craft-nightly-publication-policy/v1','tooling_revision':'b'*40,'apps':{'photocraft':{'required_checks':None,'producer_workflow':None}}}
         run={'id':1234,'run_number':17,'run_attempt':1,'workflow_id':91,'path':'.github/workflows/nightly.yml','head_sha':'a'*40,
-             'head_branch':'main','event':'workflow_dispatch','repository':{'full_name':'storytold/photocraft'},'head_repository':{'full_name':'storytold/photocraft'},'created_at':'2026-11-20T00:00:00Z'}
+             'head_branch':'main','event':'workflow_dispatch','repository':{'full_name':'SMozaff/photocraft'},'head_repository':{'full_name':'SMozaff/photocraft'},'created_at':'2026-11-20T00:00:00Z'}
         releases=[{'id':33,'draft':False,'prerelease':False,'tag_name':'v0.23.1','published_at':'2026-11-19T00:00:00Z'}]
         self.policy=p.make_policy(self.registry,config,self.env,run,releases)
         self.prepared=self.policy['identity']
@@ -309,7 +309,7 @@ class UnixWorkflowTests(unittest.TestCase):
         for job in ('git-sources', 'linux', 'linux-signing-config', 'macos', 'macos-signing-config'):
             block=source.split('  '+job+':\n',1)[1].split('    steps:',1)[0]
             self.assertNotIn('${{ false }}',block)
-            self.assertIn("inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&",block)
+            self.assertIn("inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&",block)
             self.assertIn("github.ref == 'refs/heads/main'",block)
             if job!='git-sources': self.assertIn("inputs.platform == '"+('linux-x86_64' if job.startswith('linux') else 'macos-aarch64')+"' && ",block)
         for job in ('linux', 'macos'):
@@ -378,15 +378,15 @@ class UnixWorkflowTests(unittest.TestCase):
         import subprocess, textwrap
         source = (ROOT / ".github/workflows/nightly-unix.yml").read_text()
         job = source.split("  git-sources:\n", 1)[1]
-        block = job.split("      - name: Git dependencies come from storytold\n        run: |\n", 1)[1]
+        block = job.split("      - name: Git dependencies come from smozaff\n        run: |\n", 1)[1]
         lines = []
         for line in block.splitlines():
             if line.strip() and not line.startswith(" "*10): break
             lines.append(line)
         script = textwrap.dedent("\n".join(lines))
-        self.assertLess(script.index('git+https://github.com/storytold/'), script.index("cargo metadata --locked"))
+        self.assertLess(script.index('git+https://github.com/SMozaff/'), script.index("cargo metadata --locked"))
         self.assertEqual(script.count("cargo metadata --locked"), 1)
-        for origin, allowed in (("git+https://github.com/storytold/lib?rev=1#" + "a"*40, True),
+        for origin, allowed in (("git+https://github.com/SMozaff/lib?rev=1#" + "a"*40, True),
                                 ("git+https://example.invalid/lib?rev=1#" + "a"*40, False)):
             with self.subTest(allowed=allowed), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory); (root/"bin").mkdir()

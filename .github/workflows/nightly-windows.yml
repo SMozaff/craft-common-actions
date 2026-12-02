@@ -88,7 +88,7 @@ env:
 jobs:
   signing-config:
     if: >-
-      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -121,7 +121,7 @@ jobs:
 
   git-sources:
     needs: signing-config
-    name: Git dependencies come from storytold
+    name: Git dependencies come from smozaff
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -135,7 +135,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Git dependencies come from storytold
+      - name: Git dependencies come from smozaff
         run: |
           set -euo pipefail
           test -f Cargo.lock || { echo "Cargo.lock is missing"; exit 1; }
@@ -160,9 +160,9 @@ jobs:
           lock = tomllib.load(open("Cargo.lock", "rb"))
           bad = sorted({p["source"] for p in lock.get("package", [])
                         if p.get("source", "").startswith("git+")
-                        and not p["source"].startswith("git+https://github.com/storytold/")})
+                        and not p["source"].startswith("git+https://github.com/SMozaff/")})
           if bad:
-              print("Git dependencies outside github.com/storytold:", *bad, sep="\n")
+              print("Git dependencies outside github.com/smozaff:", *bad, sep="\n")
               sys.exit(1)
           PY
           # Fails when Cargo.lock is out of date with the manifests.
@@ -171,7 +171,7 @@ jobs:
 
   build:
     if: >-
-      inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -209,7 +209,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -277,13 +277,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'nightly identity/adapter validation failed' }
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: x86_64-pc-windows-msvc
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
@@ -343,7 +343,7 @@ jobs:
   # Fresh runner: never compile or execute downloaded payload with signing keys.
   windows:
     if: >-
-      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -383,7 +383,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'

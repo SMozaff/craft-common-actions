@@ -77,7 +77,7 @@ class PublishTests(unittest.TestCase):
     def test_website_bump_step_is_gated_and_warns_without_token(self):
         self.assertEqual(BUMP_STEP['if'], "inputs.publish && !inputs.dry-run && github.ref == 'refs/heads/release'")
         self.assertIn('ARTCRAFT_SERVICES_DISPATCH_TOKEN', DATA['on']['workflow_call']['secrets'])
-        self.assertIn('gh workflow run update-craft-release-versions.yml --repo storytold/artcraft-services', BUMP_STEP['run'])
+        self.assertIn('gh workflow run update-craft-release-versions.yml --repo SMozaff/artcraft-services', BUMP_STEP['run'])
         r = subprocess.run(['bash', '-c', BUMP_STEP['run']], env=dict(os.environ, GH_TOKEN=''), capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn('::warning::ARTCRAFT_SERVICES_DISPATCH_TOKEN is not set', r.stdout)

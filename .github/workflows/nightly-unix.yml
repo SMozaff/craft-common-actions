@@ -92,12 +92,12 @@ env:
 jobs:
   git-sources:
     if: >-
-      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
         contains(fromJSON(inputs.manual-actors), github.triggering_actor)))
-    name: Git dependencies come from storytold
+    name: Git dependencies come from smozaff
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -111,7 +111,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Git dependencies come from storytold
+      - name: Git dependencies come from smozaff
         run: |
           set -euo pipefail
           test -f Cargo.lock || { echo "Cargo.lock is missing"; exit 1; }
@@ -136,9 +136,9 @@ jobs:
           lock = tomllib.load(open("Cargo.lock", "rb"))
           bad = sorted({p["source"] for p in lock.get("package", [])
                         if p.get("source", "").startswith("git+")
-                        and not p["source"].startswith("git+https://github.com/storytold/")})
+                        and not p["source"].startswith("git+https://github.com/SMozaff/")})
           if bad:
-              print("Git dependencies outside github.com/storytold:", *bad, sep="\n")
+              print("Git dependencies outside github.com/smozaff:", *bad, sep="\n")
               sys.exit(1)
           PY
           # Fails when Cargo.lock is out of date with the manifests.
@@ -147,7 +147,7 @@ jobs:
 
   linux:
     if: >-
-      inputs.platform == 'linux-x86_64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.platform == 'linux-x86_64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -189,7 +189,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -264,16 +264,16 @@ jobs:
             --dist "$RUNNER_TEMP/nightly-dist/linux-x86_64"
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
-      - uses: storytold/craft-common-actions/actions/install-linux-deps@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/install-linux-deps@main
         with:
           deb-arch: amd64
           nfpm-version: 2.47.0
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: x86_64-unknown-linux-gnu
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f
@@ -324,7 +324,7 @@ jobs:
 
   macos:
     if: >-
-      inputs.platform == 'macos-aarch64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.platform == 'macos-aarch64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -366,7 +366,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           path=pathlib.Path('.github/nightly-publication-policy.json')
           assert path.is_file() and not path.is_symlink(), 'app publication policy unresolved'
@@ -442,12 +442,12 @@ jobs:
             --dist "$RUNNER_TEMP/nightly-dist/macos-aarch64"
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
-      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
-        uses: storytold/craft-common-actions/actions/rust-channel@main
+        uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f
@@ -504,7 +504,7 @@ jobs:
   linux-signing-config:
     # Presence preflight only, before secret-free compilation.
     if: >-
-      inputs.platform == 'linux-x86_64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.platform == 'linux-x86_64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -530,7 +530,7 @@ jobs:
   macos-signing-config:
     # Presence preflight only, before secret-free compilation.
     if: >-
-      inputs.platform == 'macos-aarch64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.platform == 'macos-aarch64' && inputs.production-signing == true && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -560,7 +560,7 @@ jobs:
 
   sign-linux:
     if: >-
-      inputs.production-signing == true && inputs.platform == 'linux-x86_64' && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.platform == 'linux-x86_64' && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
@@ -587,7 +587,7 @@ jobs:
 
   sign-macos:
     if: >-
-      inputs.production-signing == true && inputs.platform == 'macos-aarch64' && inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft' &&
+      inputs.production-signing == true && inputs.platform == 'macos-aarch64' && inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'schedule' && github.run_attempt == '1') ||
        ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&

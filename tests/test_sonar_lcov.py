@@ -214,7 +214,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(names.index('Combine shard coverage'), prepare)
         self.assertLess(prepare, names.index('SonarCloud Scan'))
         step = steps[prepare]
-        self.assertEqual(step['uses'], 'storytold/craft-common-actions/actions/sonar-lcov@main')
+        self.assertEqual(step['uses'], 'SMozaff/craft-common-actions/actions/sonar-lcov@main')
         self.assertEqual(step['with']['path'], 'lcov.info')
         self.assertIn("hashFiles('lcov.info') != ''", step['if'])
         self.assertIn("steps.token.outputs.available == 'true'", step['if'])

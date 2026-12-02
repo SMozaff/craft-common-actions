@@ -88,7 +88,7 @@ jobs:
           # just-arrived files with it must fail here, otherwise this run did not reproduce the
           # signer's refusal and says nothing about the fix. discover -k keeps the test importable
           # under -I, which implies -P and therefore leaves the checkout off sys.path.
-          gh api "repos/storytold/craft-common-actions/contents/scripts/nightly_feed.py?ref=644556debe518ff6963c8d08b92a69aa6cabb534" --jq .content | base64 -d > "$RUNNER_TEMP/nightly_feed_strict.py"
+          gh api "repos/SMozaff/craft-common-actions/contents/scripts/nightly_feed.py?ref=644556debe518ff6963c8d08b92a69aa6cabb534" --jq .content | base64 -d > "$RUNNER_TEMP/nightly_feed_strict.py"
           # Without the module there is nothing to compare, so refuse rather than run an empty file.
           grep -q 'def bounded_bytes' "$RUNNER_TEMP/nightly_feed_strict.py" || { echo "::error::could not fetch the pre-fix module, so this gate proves nothing"; exit 1; }
           set +e

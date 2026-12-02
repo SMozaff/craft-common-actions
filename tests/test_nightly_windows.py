@@ -41,7 +41,7 @@ class WindowsCandidateTests(unittest.TestCase):
         self.registry["apps"]["photocraft"]["targets"] = [row for row in self.registry["apps"]["photocraft"]["targets"]
                                                           if row["target"]["os"] == "windows"]
         self.context = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
-                        "GITHUB_REPOSITORY": "storytold/photocraft", "GITHUB_SHA": "a" * 40,
+                        "GITHUB_REPOSITORY": "SMozaff/photocraft", "GITHUB_SHA": "a" * 40,
                         "GITHUB_RUN_ID": "1234", "GITHUB_RUN_ATTEMPT": "1"}
         self.cargo = self.root / "Cargo.toml"
         self.cargo.write_text('[workspace.package]\nversion = "1.2.3"\n')
@@ -148,7 +148,7 @@ class WindowsCandidateTests(unittest.TestCase):
         asset = feed["artifacts"][0]["asset"]
         self.assertEqual(asset["sha256"], hashlib.sha256((staged / self.asset).read_bytes()).hexdigest())
         self.assertEqual(asset["size"], (staged / self.asset).stat().st_size)
-        self.assertEqual(asset["url"], f"https://github.com/storytold/photocraft/releases/download/{original['tag']}/{self.asset}")
+        self.assertEqual(asset["url"], f"https://github.com/SMozaff/photocraft/releases/download/{original['tag']}/{self.asset}")
         self.assertEqual(feed["source_commit"], original["source_commit"])
         self.assertEqual(feed["published_at"], original["published_at"])
         self.assertEqual(feed["artifacts"][0]["isolation"], w.PHOTO_TARGET["isolation"])
@@ -218,7 +218,7 @@ class WorkflowSourceTests(unittest.TestCase):
 
     def test_fixed_photo_env_exact_app_owned_command_and_dedicated_artifact(self):
         source = (ROOT / ".github/workflows/nightly-windows.yml").read_text()
-        self.assertIn("inputs.app-name == 'photocraft' && github.repository == 'storytold/photocraft'", source)
+        self.assertIn("inputs.app-name == 'photocraft' && github.repository == 'SMozaff/photocraft'", source)
         self.assertIn("PHOTOCRAFT_BUILD_CHANNEL: nightly-v1", source)
         self.assertIn("PHOTOCRAFT_VERSION: ${{ steps.contract.outputs.version }}", source)
         self.assertIn("PREPARED_VERSION: ${{ inputs.version }}", source)
@@ -257,15 +257,15 @@ class WorkflowSourceTests(unittest.TestCase):
         import subprocess, textwrap
         source = (ROOT / ".github/workflows/nightly-windows.yml").read_text()
         job = source.split("  git-sources:\n", 1)[1]
-        block = job.split("      - name: Git dependencies come from storytold\n        run: |\n", 1)[1]
+        block = job.split("      - name: Git dependencies come from smozaff\n        run: |\n", 1)[1]
         lines = []
         for line in block.splitlines():
             if line.strip() and not line.startswith(" "*10): break
             lines.append(line)
         script = textwrap.dedent("\n".join(lines))
-        self.assertLess(script.index('git+https://github.com/storytold/'), script.index("cargo metadata --locked"))
+        self.assertLess(script.index('git+https://github.com/SMozaff/'), script.index("cargo metadata --locked"))
         self.assertEqual(script.count("cargo metadata --locked"), 1)
-        for origin, allowed in (("git+https://github.com/storytold/lib?rev=1#" + "a"*40, True),
+        for origin, allowed in (("git+https://github.com/SMozaff/lib?rev=1#" + "a"*40, True),
                                 ("git+https://example.invalid/lib?rev=1#" + "a"*40, False)):
             with self.subTest(allowed=allowed), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory); (root/"bin").mkdir()

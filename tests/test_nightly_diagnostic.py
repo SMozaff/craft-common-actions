@@ -21,7 +21,7 @@ class DiagnosticTests(unittest.TestCase):
         self.cargo.write_text('[workspace.package]\nversion="99.2.3-beta+dev"\n')
         self.registry=json.loads((ROOT/'nightly-apps.json').read_text())
     def env(self,app):
-        return {'GITHUB_EVENT_NAME':'schedule','GITHUB_REF':'refs/heads/main','GITHUB_REPOSITORY':'storytold/'+app,'GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'2'}
+        return {'GITHUB_EVENT_NAME':'schedule','GITHUB_REF':'refs/heads/main','GITHUB_REPOSITORY':'SMozaff/'+app,'GITHUB_SHA':'a'*40,'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'2'}
     def test_every_known_app_including_all_unadmitted_apps_needs_no_policy_or_transport(self):
         for app in self.registry['apps']:
             with self.subTest(app=app),patch.object(socket,'socket',side_effect=AssertionError('diagnostics never scan APIs')):

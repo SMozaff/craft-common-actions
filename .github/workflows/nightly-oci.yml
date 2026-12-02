@@ -25,11 +25,11 @@ env:
 jobs:
   push-oci:
     if: >-
-      github.repository == 'storytold/photocraft' && github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+      github.repository == 'SMozaff/photocraft' && github.event_name == 'workflow_run' && github.event.action == 'completed' &&
       github.event.workflow_run.conclusion == 'success' &&
       (github.event.workflow_run.head_branch == 'release' || github.event.workflow_run.head_branch == 'nightly-signer') &&
-      github.event.workflow_run.repository.full_name == 'storytold/photocraft' &&
-      github.event.workflow_run.head_repository.full_name == 'storytold/photocraft'
+      github.event.workflow_run.repository.full_name == 'SMozaff/photocraft' &&
+      github.event.workflow_run.head_repository.full_name == 'SMozaff/photocraft'
     # This repository owns one set of floating OCI tags. Never let a second
     # writer publish while this job is rechecking freshness and copying tags.
     concurrency:
@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C .release-source rev-parse HEAD)" = "$SIGNER_SHA"
-          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='storytold/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='storytold/craft-common-actions/.github/workflows/nightly-oci.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
+          python3 -I -B -c "import os,re; p=os.environ['TOOLING_REVISION']; s=os.environ['DEFINING_SHA']; assert re.fullmatch('[0-9a-f]{40}',s) and s!='0'*40; assert os.environ['DEFINING_REPOSITORY']=='SMozaff/craft-common-actions'; assert (p=='main' and os.environ['DEFINING_REF']=='SMozaff/craft-common-actions/.github/workflows/nightly-oci.yml@refs/heads/main') or (re.fullmatch('[0-9a-f]{40}',p) and p!='0'*40 and s==p)"
       - name: Resolve verified release target and exact producer package artifact IDs
         id: target
         env:

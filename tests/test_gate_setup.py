@@ -9,8 +9,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SETUP = yaml.load((ROOT / 'actions/gate-setup/action.yml').read_text(), Loader=yaml.BaseLoader)
 STEPS = SETUP['runs']['steps']
-OWN = 'storytold/craft-common-actions/actions/'
-# First-party actions in storytold/craft-common-actions are always referenced at @main.
+OWN = 'SMozaff/craft-common-actions/actions/'
+# First-party actions in SMozaff/craft-common-actions are always referenced at @main.
 OWN_ACTION_REV = 'main'
 CACHE = f'{OWN}rust-cache@{OWN_ACTION_REV}'
 

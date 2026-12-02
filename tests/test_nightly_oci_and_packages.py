@@ -44,7 +44,7 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
         self.pkg_dir = self.root / "packages"
         self.pkg_dir.mkdir()
         self.commit = "a" * 40
-        self.repo = "storytold/photocraft"
+        self.repo = "SMozaff/photocraft"
         self.registry = {
             "schema": "craft-nightly-registry/v1",
             "apps": {
@@ -219,14 +219,14 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
             )
 
         self.assertEqual(pushed, [
-            f"docker://ghcr.io/storytold/photocraft:{self.version}-x86_64",
-            f"docker://docker.io/storytold/photocraft:{self.version}-x86_64",
-            f"docker://ghcr.io/storytold/photocraft:{self.version}-aarch64",
-            f"docker://docker.io/storytold/photocraft:{self.version}-aarch64",
-            "docker://ghcr.io/storytold/photocraft:nightly-x86_64",
-            "docker://docker.io/storytold/photocraft:nightly-x86_64",
-            "docker://ghcr.io/storytold/photocraft:nightly-aarch64",
-            "docker://docker.io/storytold/photocraft:nightly-aarch64",
+            f"docker://ghcr.io/smozaff/photocraft:{self.version}-x86_64",
+            f"docker://docker.io/SMozaff/photocraft:{self.version}-x86_64",
+            f"docker://ghcr.io/smozaff/photocraft:{self.version}-aarch64",
+            f"docker://docker.io/SMozaff/photocraft:{self.version}-aarch64",
+            "docker://ghcr.io/smozaff/photocraft:nightly-x86_64",
+            "docker://docker.io/SMozaff/photocraft:nightly-x86_64",
+            "docker://ghcr.io/smozaff/photocraft:nightly-aarch64",
+            "docker://docker.io/SMozaff/photocraft:nightly-aarch64",
         ])
         self.assertEqual(len(calls), 8)
         self.assertFalse(any("stable-" in t for t in pushed))
@@ -545,7 +545,7 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
                 "producer_workflow_id": 11,
                 "producer_workflow_path": ".github/workflows/nightly-unsigned.yml",
                 "producer_tooling_revision": "b" * 40,
-                "producer_workflow_ref": f"storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@{'b' * 40}",
+                "producer_workflow_ref": f"SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@{'b' * 40}",
                 "signer_workflow_path": ".github/workflows/nightly-release.yml",
                 "signer_tooling_revision": "b" * 40,
                 "release_branch": "release",
@@ -555,7 +555,7 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
                 "candidate_policy": {
                     "schema": "craft-nightly-candidate-policy/v3",
                     "required_checks": [],
-                    "sonar_project": "storytold_photocraft",
+                    "sonar_project": "smozaff_photocraft",
                 },
                 "max_artifact_bytes": 1024 * 1024 * 1024,
                 "platforms": {
@@ -710,7 +710,7 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
         manifest_sha = hashlib.sha256(self.manifest_bytes).hexdigest()
         critical = {
             "type": "atomic container signature",
-            "identity": {"docker-reference": "ghcr.io/storytold/photocraft"},
+            "identity": {"docker-reference": "ghcr.io/smozaff/photocraft"},
             "image": {"docker-manifest-digest": f"sha256:{manifest_sha}"},
         }
 
@@ -725,18 +725,18 @@ class NightlyOciAndPackagesTests(unittest.TestCase):
              patch.object(signing, "stop_gpg_agent"), \
              patch.object(signing, "command", side_effect=fake_cmd):
             self.assertEqual(
-                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/storytold/photocraft", self.fingerprint, self.env),
+                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/smozaff/photocraft", self.fingerprint, self.env),
                 self.fingerprint,
             )
             with self.assertRaisesRegex(n.InvalidNightly, "docker-reference mismatch"):
-                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/storytold/other", self.fingerprint, self.env)
-            critical["identity"] = "ghcr.io/storytold/photocraft"
+                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/smozaff/other", self.fingerprint, self.env)
+            critical["identity"] = "ghcr.io/smozaff/photocraft"
             with self.assertRaisesRegex(n.InvalidNightly, "docker-reference mismatch"):
-                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/storytold/photocraft", self.fingerprint, self.env)
-            critical["identity"] = {"docker-reference": "ghcr.io/storytold/photocraft"}
+                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/smozaff/photocraft", self.fingerprint, self.env)
+            critical["identity"] = {"docker-reference": "ghcr.io/smozaff/photocraft"}
             manifest.write_bytes(b'{"tampered":true}')
             with self.assertRaisesRegex(n.InvalidNightly, "manifest digest mismatch"):
-                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/storytold/photocraft", self.fingerprint, self.env)
+                signing.verify_oci_signature(self.pubkey, sig, manifest, "ghcr.io/smozaff/photocraft", self.fingerprint, self.env)
 
     def test_mismatched_oci_config_arch_stops_before_push(self):
         import shutil

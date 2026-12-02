@@ -58,7 +58,7 @@ env:
 jobs:
   metadata:
     if: >-
-      github.repository_owner == 'storytold' && github.ref == 'refs/heads/main' &&
+      github.repository_owner == 'smozaff' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -83,7 +83,7 @@ jobs:
           import json, os, pathlib, re
           pin=os.environ['TOOLING_REVISION']
           assert re.fullmatch('[0-9a-f]{40}',pin) and pin!='0'*40, 'reviewed immutable tooling SHA required'
-          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='storytold/craft-common-actions', 'unexpected defining workflow repository'
+          assert os.environ['DEFINING_WORKFLOW_REPOSITORY']=='SMozaff/craft-common-actions', 'unexpected defining workflow repository'
           assert os.environ['DEFINING_WORKFLOW_SHA']==pin, 'app-reviewed input must equal the defining job workflow SHA'
           PY
       - name: Check out the defining job's own immutable tooling

@@ -26,7 +26,7 @@ The producer caller must request the same three platforms in the one run the sig
 admits, for example:
 
 ```yaml
-uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@<reviewed SHA>
+uses: SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@<reviewed SHA>
 with:
   platforms: '["windows-x86_64","linux-x86_64","macos-aarch64"]'
 ```

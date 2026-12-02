@@ -45,7 +45,7 @@ jobs do not inherit a secret or private keyring from another job.
 
 ## Exact configuration draft (publisher/user must apply)
 
-Create an environment named **`nightly-signing` in `storytold/photocraft`**, not
+Create an environment named **`nightly-signing` in `SMozaff/photocraft`**, not
 in the shared-actions repository. Restrict deployment branches to literal
 `main`, no tags; require the team's designated signing reviewers, prevent
 self-review, and disallow administrator bypass where the repository plan

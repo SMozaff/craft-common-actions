@@ -106,7 +106,7 @@ IDENTITY = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
 # Windows only: a path's stat and an opened handle's stat come from different APIs there (Python 3.12+
 # fills stat from the directory entry and fstat from the handle), and a file written moments earlier can
 # report a ctime about 0.3 ms apart between the two until its directory entry settles. Measured on
-# windows-latest by reading a just-written JSON: gridcraft probe runs 45757755536, 45757906994 and the
+# windows-latest by reading a just-written JSON: mozaffcells probe runs 45757755536, 45757906994 and the
 # settling probe. So ctime is not compared across those two APIs; it is still compared handle-to-handle
 # across the read, and no other field or platform is treated differently.
 def path_handle_identity():
@@ -171,7 +171,7 @@ def app_record(registry, app):
     require(isinstance(record, dict) and {"repository", "default_branch", "targets", "note"} <= set(record) <=
             {"repository", "default_branch", "targets", "note", "display_name", "env_prefix", "entrypoints", "initial_nightly_version"},
             "invalid app registry fields")
-    require(record["repository"] == "storytold/" + app and NAME.fullmatch(app), "repository must be catalog-bound")
+    require(record["repository"] == "SMozaff/" + app and NAME.fullmatch(app), "repository must be catalog-bound")
     require(record["default_branch"] == "main", "unreviewed default branch")
     if "initial_nightly_version" in record:
         version = record["initial_nightly_version"]

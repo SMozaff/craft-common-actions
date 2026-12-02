@@ -18,11 +18,11 @@ import nightly_prune as p
 from test_nightly_prune import BOT, SHA, FakeAPI, release
 
 PIN = "b" * 40
-CONFIG = {"schema": "craft-nightly-ownership-policy/v1", "repository": "storytold/photocraft", "repository_id": 42,
+CONFIG = {"schema": "craft-nightly-ownership-policy/v1", "repository": "SMozaff/photocraft", "repository_id": 42,
           "bot_id": BOT, "producer_workflow_id": 99, "producer_workflow_path": ".github/workflows/nightly.yml",
           "publish_job_name": "Nightly / publish-nightly", "publish_step_name": "Publish nightly",
           "upload_step_name": "Upload nightly ownership receipt",
-          "tooling_workflow_path": "storytold/craft-common-actions/.github/workflows/nightly.yml", "allowed_tooling_revisions": [PIN]}
+          "tooling_workflow_path": "SMozaff/craft-common-actions/.github/workflows/nightly.yml", "allowed_tooling_revisions": [PIN]}
 
 
 def archive(receipt, name="ownership.json", extra=None, text=None):
@@ -214,7 +214,7 @@ class OwnershipTests(unittest.TestCase):
             if mode == "full": self.assertEqual(len(api.calls), o.MAX_PAGES)
 
     def test_signed_blob_transport_errors_never_expose_signed_url(self):
-        api = type("Transport", (), {"prefix": "/repos/storytold/photocraft", "token": "FAKE_TOKEN"})()
+        api = type("Transport", (), {"prefix": "/repos/SMozaff/photocraft", "token": "FAKE_TOKEN"})()
         secret = "private-signature-fixture"
         origin = "https://productionresultssa4.blob.core.windows.net/"
         for suffix in ("a b?sig="+secret, "a?sig="+secret+"\x7f", "a?sig="+secret+"é"):
@@ -240,7 +240,7 @@ class OwnershipTests(unittest.TestCase):
                 blob.close.assert_called_once()
 
     def test_signed_blob_redirect_is_bounded_and_never_receives_github_token(self):
-        api = type("Transport", (), {"prefix": "/repos/storytold/photocraft", "token": "FAKE_TOKEN"})()
+        api = type("Transport", (), {"prefix": "/repos/SMozaff/photocraft", "token": "FAKE_TOKEN"})()
         with patch.object(o.http.client, "HTTPSConnection") as connection:
             auth, blob = connection.return_value, type("Blob", (), {})()
             from unittest.mock import MagicMock

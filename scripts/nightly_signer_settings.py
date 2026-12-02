@@ -18,9 +18,9 @@ import argparse, base64, copy, json, re, subprocess, sys
 
 import yaml  # PyYAML: workflows are checked as parsed jobs, not by regex over their text.
 
-ORG, TEAM, BRANCH, ENV = "storytold", "release-managers", "nightly-signer", "release"
+ORG, TEAM, BRANCH, ENV = "smozaff", "release-managers", "nightly-signer", "release"
 REF = f"refs/heads/{BRANCH}"
-CCA = "storytold/craft-common-actions"
+CCA = "SMozaff/craft-common-actions"
 SIGNER_BRANCH_SUPPORT = "88148a57ef09ef407d73c0f385e04cc7f4c2720a"  # craft-common-actions #364 on main
 RULESET_WRITERS = "nightly-signer: release-managers only"
 RULESET_HISTORY = "nightly-signer: no force-push or deletion"

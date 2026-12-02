@@ -38,7 +38,7 @@ The exact name is `nightly-signing`, matching the current source; calling it
 
 ### Repository admin: protections first, secrets second
 
-1. Open **storytold/photocraft → Settings → Environments**. If Settings or its
+1. Open **SMozaff/photocraft → Settings → Environments**. If Settings or its
    controls are unavailable, ask an existing repository admin/org owner; do not
    request anyone's password or signing key.
 2. Select **New environment**, enter **nightly-signing**, then **Configure
@@ -138,9 +138,9 @@ A GitHub repo admin and the existing Azure/Entra signing administrator cooperate
 1. In **Microsoft Entra ID → App registrations → the approved nightly signing
    application → Certificates & secrets → Federated credentials → Add credential**,
    choose **GitHub Actions deploying Azure resources**. Select organization
-   **storytold**, repository **photocraft**, entity type **Environment**, name
+   **smozaff**, repository **photocraft**, entity type **Environment**, name
    **nightly-signing**. Verify issuer `https://token.actions.githubusercontent.com`,
-   subject `repo:storytold/photocraft:environment:nightly-signing`, and audience
+   subject `repo:SMozaff/photocraft:environment:nightly-signing`, and audience
    `api://AzureADTokenExchange` before saving. If the organization customizes
    subject claims, review its actual token/credential contract instead of guessing.
 2. In the existing Azure signing account/profile **Access control (IAM)**, have
@@ -167,7 +167,7 @@ claim needs an explicitly reviewed supported claim/trust configuration.
 ## References and evidence limits
 
 Read against the actual shared signing source and PhotoCraft
-[`docs/releasing.md`](https://github.com/storytold/photocraft/blob/main/docs/releasing.md)
+[`docs/releasing.md`](https://github.com/SMozaff/photocraft/blob/main/docs/releasing.md)
 on 2026-11-21. API metadata above was reported by the publisher; no secret values,
 settings change, Azure portal operation, real signing or hosted/native test was
 performed while writing this guide. Recheck live UI/schema/permissions before use.

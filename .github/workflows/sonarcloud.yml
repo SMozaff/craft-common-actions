@@ -8,7 +8,7 @@ on:
         type: string
         default: ubuntu-latest
       project-key:
-        description: "SonarCloud project key (defaults to storytold_<repo>)"
+        description: "SonarCloud project key (defaults to smozaff_<repo>)"
         type: string
         required: false
         default: ""
@@ -245,7 +245,7 @@ jobs:
             esm.ubuntu.com:443
             files.pythonhosted.org:443
             github.com:443
-            ${{ github.repository == 'storytold/craft-launcher' && 'getartcraft.com:443' || '' }}
+            ${{ github.repository == 'SMozaff/craft-launcher' && 'getartcraft.com:443' || '' }}
             index.crates.io:443
             keys.openpgp.org:443
             keyserver.ubuntu.com:443
@@ -267,11 +267,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Check out craft-fonts
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - name: Require requested craft-fonts
         if: inputs.fonts-ref != ''
         shell: bash
@@ -302,7 +302,7 @@ jobs:
           sudo swapon "$file"
           free -h
       - name: Install Linux build dependencies
-        uses: storytold/craft-common-actions/actions/install-apt-packages@main
+        uses: SMozaff/craft-common-actions/actions/install-apt-packages@main
         with:
           packages: >-
             pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev
@@ -430,11 +430,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Check out craft-fonts
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - name: Require requested craft-fonts
         if: inputs.fonts-ref != ''
         shell: bash
@@ -451,7 +451,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h . "$RUNNER_TEMP"
       - name: Install Linux build dependencies
-        uses: storytold/craft-common-actions/actions/install-apt-packages@main
+        uses: SMozaff/craft-common-actions/actions/install-apt-packages@main
         with:
           packages: >-
             pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev
@@ -626,7 +626,7 @@ jobs:
             esm.ubuntu.com:443
             files.pythonhosted.org:443
             github.com:443
-            ${{ github.repository == 'storytold/craft-launcher' && 'getartcraft.com:443' || '' }}
+            ${{ github.repository == 'SMozaff/craft-launcher' && 'getartcraft.com:443' || '' }}
             index.crates.io:443
             keys.openpgp.org:443
             keyserver.ubuntu.com:443
@@ -665,7 +665,7 @@ jobs:
         if: steps.token.outputs.available == 'true'
         shell: bash
         env:
-          PROJECT_KEY: ${{ inputs.project-key != '' && inputs.project-key || format('storytold_{0}', github.event.repository.name) }}
+          PROJECT_KEY: ${{ inputs.project-key != '' && inputs.project-key || format('smozaff_{0}', github.event.repository.name) }}
           LC_ALL: C
         run: |
           # The scan action splits args; reject characters that could introduce properties.
@@ -691,13 +691,13 @@ jobs:
           printf 'key=%s\ncpd=%s\n' "$PROJECT_KEY" "$cpd" >>"$GITHUB_OUTPUT"
       - name: Check out craft-fonts
         if: steps.token.outputs.available == 'true' && inputs.shards <= 1
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.fonts-ref }}
       - name: Check out craft-i18n
         if: steps.token.outputs.available == 'true' && inputs.shards <= 1
         id: i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - name: Require requested craft-fonts
         if: inputs.fonts-ref != '' && steps.token.outputs.available == 'true' && inputs.shards <= 1
         shell: bash
@@ -733,7 +733,7 @@ jobs:
           free -h
       - name: Install Linux build dependencies
         if: steps.token.outputs.available == 'true' && hashFiles('Cargo.toml') != '' && inputs.shards <= 1
-        uses: storytold/craft-common-actions/actions/install-apt-packages@main
+        uses: SMozaff/craft-common-actions/actions/install-apt-packages@main
         with:
           packages: >-
             pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev
@@ -886,7 +886,7 @@ jobs:
         if: steps.token.outputs.available == 'true' && hashFiles('Cargo.toml') != '' && hashFiles('lcov.info') != ''
         # A report it cannot read is left unchanged, and the scan still runs to publish diagnostics.
         continue-on-error: true
-        uses: storytold/craft-common-actions/actions/sonar-lcov@main
+        uses: SMozaff/craft-common-actions/actions/sonar-lcov@main
         with:
           path: lcov.info
       - name: Generate Python coverage
@@ -974,7 +974,7 @@ jobs:
         with:
           args: >
             "-Dsonar.projectKey=${{ steps.project.outputs.key }}"
-            -Dsonar.organization=storytold
+            -Dsonar.organization=smozaff
             -Dsonar.rust.lcov.reportPaths=lcov.info
             "-Dsonar.cpd.exclusions=${{ steps.project.outputs.cpd }}"
       - name: Fail on Rust coverage generation failure

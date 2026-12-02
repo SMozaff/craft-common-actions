@@ -43,7 +43,7 @@ class DryRunTests(unittest.TestCase):
                 if uses.startswith('Swatinem/rust-cache@'):
                     saving += 1
                     self.assertEqual(step['with'].get('save-if'), '${{ inputs.save-cargo-cache && !inputs.dry-run }}', name)
-                if uses.startswith('storytold/craft-common-actions/actions/freebsd-cargo-cache@') and step['with'].get('phase') == 'save':
+                if uses.startswith('SMozaff/craft-common-actions/actions/freebsd-cargo-cache@') and step['with'].get('phase') == 'save':
                     saving += 1
                     self.assertIn(DRY, step.get('if', ''), name)
         self.assertGreaterEqual(saving, 7)

@@ -22,7 +22,7 @@ class WindowsInstallPolicyWorkflowTests(unittest.TestCase):
     def test_the_workflow_runs_the_action_from_its_own_revision(self):
         # Not @main: a caller that pins the workflow to a commit must get the action from that commit.
         uses = [step.get("uses", "") for step in WORKFLOW["jobs"]["policy"]["steps"]]
-        self.assertNotIn("storytold/craft-common-actions/actions/windows-install-policy@main", uses)
+        self.assertNotIn("SMozaff/craft-common-actions/actions/windows-install-policy@main", uses)
         self.assertEqual([u for u in uses if "windows-install-policy" in u], ["$/actions/windows-install-policy"])
 
     def test_the_self_test_calls_the_reusable_workflow_and_checks_its_log(self):

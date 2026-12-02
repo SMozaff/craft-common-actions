@@ -72,7 +72,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
 
     def test_each_release_job_checks_the_real_official_release_dispatch(self):
         for block in jobs(self.release).values():
-            for required in ("github.repository == format('storytold/{0}', inputs.app-name)", "github.event_name == 'workflow_dispatch'", "github.ref == 'refs/heads/release'", "github.ref_type == 'branch'", "ref: ${{ github.sha }}", "DEFINING_SHA: ${{ job.workflow_sha }}", "persist-credentials: false", "path: .release-source"):
+            for required in ("github.repository == format('SMozaff/{0}', inputs.app-name)", "github.event_name == 'workflow_dispatch'", "github.ref == 'refs/heads/release'", "github.ref_type == 'branch'", "ref: ${{ github.sha }}", "DEFINING_SHA: ${{ job.workflow_sha }}", "persist-credentials: false", "path: .release-source"):
                 self.assertIn(required, block)
             self.assertNotIn("actions/cache", block)
             self.assertNotIn("secrets: inherit", block)
@@ -167,8 +167,8 @@ class ReleaseWorkflowTests(unittest.TestCase):
     def test_all_external_actions_use_immutable_full_commit_pins(self):
         for text in (self.unsigned, self.release, self.safe):
             for value in re.findall(r"uses:\s*(\S+)", text):
-                if value.startswith("storytold/craft-common-actions/"):
-                    self.assertRegex(value, r"^storytold/craft-common-actions/[A-Za-z0-9_./-]+@main$")
+                if value.startswith("SMozaff/craft-common-actions/"):
+                    self.assertRegex(value, r"^SMozaff/craft-common-actions/[A-Za-z0-9_./-]+@main$")
                 else:
                     self.assertRegex(value, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 
@@ -177,7 +177,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         for name in ("nightly-unsigned.yml",):  # windows/unix: their own test files
             with self.subTest(workflow=name):
                 block = jobs(workflow(name))["git-sources"]
-                origin = block.index('not p["source"].startswith("git+https://github.com/storytold/")')
+                origin = block.index('not p["source"].startswith("git+https://github.com/SMozaff/")')
                 self.assertLess(block.index('for path in (".cargo/config", ".cargo/config.toml")'), origin)
                 self.assertLess(origin, block.index("cargo metadata --locked --format-version 1"))
                 self.assertEqual(block.count("cargo metadata --locked"), 1)
@@ -252,7 +252,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertNotIn("environment:", notify)
         for forbidden in ("WINDOWS_", "APPLE_", "AZURE_", "LINUX_SIGNING_KEY"):
             self.assertNotIn(forbidden, notify)
-        self.assertIn("gh workflow run update-craft-release-versions.yml --repo storytold/artcraft-services", notify)
+        self.assertIn("gh workflow run update-craft-release-versions.yml --repo SMozaff/artcraft-services", notify)
 
         oci = workflow("nightly-oci.yml")
         self.assertIn("packages: write", oci)
@@ -299,14 +299,14 @@ class ReleaseWorkflowTests(unittest.TestCase):
     def test_outside_git_origin_refuses_without_running_cargo(self):
         import os, subprocess, sys, tempfile, textwrap
         for name in ("nightly-unsigned.yml",):  # windows/unix: their own test files
-            block = jobs(workflow(name))["git-sources"].split("      - name: Git dependencies come from storytold\n        run: |\n", 1)[1]
+            block = jobs(workflow(name))["git-sources"].split("      - name: Git dependencies come from smozaff\n        run: |\n", 1)[1]
             lines = []
             for line in block.splitlines():
                 if line.strip() and not line.startswith(" "*10): break
                 lines.append(line)
             script = textwrap.dedent("\n".join(lines))
             self.assertIn("cargo metadata --locked", script)
-            for source, allowed in (("git+https://github.com/storytold/lib?rev=1#" + "a"*40, True),
+            for source, allowed in (("git+https://github.com/SMozaff/lib?rev=1#" + "a"*40, True),
                                     ("git+https://example.invalid/lib?rev=1#" + "a"*40, False)):
                 with self.subTest(workflow=name, allowed=allowed), tempfile.TemporaryDirectory() as directory:
                     root = Path(directory); (root/"bin").mkdir()

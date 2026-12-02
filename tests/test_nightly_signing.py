@@ -418,7 +418,7 @@ class SigningWorkflowTests(unittest.TestCase):
     def assert_protected_signer(self,source,job):
         block=re.split(r'\n  [A-Za-z0-9_-]+:\n',source.split('  '+job+':\n',1)[1],maxsplit=1)[0]
         self.assertIn('environment: nightly-signing',block)
-        for guard in ("github.repository == 'storytold/photocraft'","github.ref == 'refs/heads/main'",
+        for guard in ("github.repository == 'SMozaff/photocraft'","github.ref == 'refs/heads/main'",
                       "github.event_name == 'schedule'","github.event_name == 'workflow_dispatch'"):
             self.assertIn(guard,block)
         self.assertNotIn('cargo build',block); self.assertNotIn('nightly_smoke.py',block)
@@ -525,7 +525,7 @@ class WindowsAdapterExitTests(unittest.TestCase):
     def run_wrapper(self, *, check='return', sign='return'):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
-            (root/'gridcraft.exe').write_bytes(b'not a signed PE')
+            (root/'mozaffcells.exe').write_bytes(b'not a signed PE')
             adapter = root/'sign.ps1'
             adapter.write_text("""param([switch]$Required, [switch]$CheckOnly, [string[]]$Files)
 if (-not $Required) { throw 'required switch missing' }
@@ -543,7 +543,7 @@ return
             result = subprocess.run(['pwsh', '-NoProfile', '-File', str(script), '-Mode', 'sign',
                                      '-Root', str(root), '-Signer', str(adapter),
                                      '-ExpectedPublisher', 'CN=Fixture Publisher', '-ExpectedVersion', '0.0.0-test',
-                                     '-ExeName', 'gridcraft.exe', '-ProductName', 'GridCraft Nightly'],
+                                     '-ExeName', 'mozaffcells.exe', '-ProductName', 'MozaffCells Nightly'],
                                     env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                     text=True, encoding='utf-8', errors='replace', timeout=30)
             return result, (root/'phases').read_text().splitlines()

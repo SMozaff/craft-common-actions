@@ -71,7 +71,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(self.deleted(entries), [])
 
     def test_a_rolling_entry_replaces_the_plain_entry_it_follows(self):
-        # storytold/vectorcraft's main entries on 2026-11-27, and the first rolling gate entry.
+        # SMozaff/vectorcraft's main entries on 2026-11-27, and the first rolling gate entry.
         profile = 'a013abbb0b3813be455eef85113d3b9952597819a33feb6061a5f87a5cd184fb'
 
         def real(id_, key, created, accessed):

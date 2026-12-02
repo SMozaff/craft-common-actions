@@ -391,7 +391,7 @@ class LinuxReleaseWorkflowTests(unittest.TestCase):
             with self.subTest(job=name):
                 self.assertIn("contains(fromJSON(needs.validate.outputs.platforms), 'linux-x86_64')", condition)
                 signer_refs = "(github.ref == 'refs/heads/release' || github.ref == 'refs/heads/nightly-signer')"
-                for fragment in ("github.repository == format('storytold/{0}', inputs.app-name)", "github.event_name == 'workflow_dispatch'",
+                for fragment in ("github.repository == format('SMozaff/{0}', inputs.app-name)", "github.event_name == 'workflow_dispatch'",
                                  signer_refs, "github.ref_type == 'branch'"):
                     self.assertIn(fragment, condition)
                 # The signer-ref allowlist is the only alternative in the guard.

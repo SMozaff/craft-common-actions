@@ -22,7 +22,7 @@ example ID/name/pin with verified approved values, including the historical pins
 ```json
 {
   "schema": "craft-nightly-ownership-policy/v1",
-  "repository": "storytold/photocraft",
+  "repository": "SMozaff/photocraft",
   "repository_id": 123,
   "bot_id": 456,
   "producer_workflow_id": 789,
@@ -30,7 +30,7 @@ example ID/name/pin with verified approved values, including the historical pins
   "publish_job_name": "Nightly / publish-nightly",
   "publish_step_name": "Publish",
   "upload_step_name": "Upload nightly ownership receipt",
-  "tooling_workflow_path": "storytold/craft-common-actions/.github/workflows/nightly.yml",
+  "tooling_workflow_path": "SMozaff/craft-common-actions/.github/workflows/nightly.yml",
   "allowed_tooling_revisions": ["1111111111111111111111111111111111111111"]
 }
 ```
@@ -83,7 +83,7 @@ reconciliation error; it must never trigger a second publication/create attempt:
 {
   "schema": "craft-nightly-ownership/v1",
   "app": "photocraft",
-  "repository": "storytold/photocraft",
+  "repository": "SMozaff/photocraft",
   "tag": "v1.2.3-nightly.20261121.123.1.gaaaaaaaaaaaa",
   "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "release_id": 321,

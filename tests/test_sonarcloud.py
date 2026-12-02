@@ -37,7 +37,7 @@ class SonarCloudTests(unittest.TestCase):
             return result, output.read_text() if output.exists() else ''
 
     def test_valid_project_keys_are_preserved(self):
-        for key in ('storytold_pdfcraft', 'storytold_craft-common-actions', 'Org:app_1.2-3'):
+        for key in ('smozaff_pdfcraft', 'smozaff_craft-common-actions', 'Org:app_1.2-3'):
             with self.subTest(key=key):
                 result, output = self.run_step(self.validation, PROJECT_KEY=key)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -65,7 +65,7 @@ class SonarCloudTests(unittest.TestCase):
         self.assertEqual(
             self.validation['env']['PROJECT_KEY'],
             "${{ inputs.project-key != '' && inputs.project-key || "
-            "format('storytold_{0}', github.event.repository.name) }}",
+            "format('smozaff_{0}', github.event.repository.name) }}",
         )
         self.assertLess(self.steps.index(self.validation), self.steps.index(self.scan))
         self.assertEqual(self.validation['if'], "steps.token.outputs.available == 'true'")
@@ -79,7 +79,7 @@ class SonarCloudTests(unittest.TestCase):
         )
         self.assertEqual(
             self.scan['with']['args'].splitlines()[0],
-            '"-Dsonar.projectKey=${{ steps.project.outputs.key }}" -Dsonar.organization=storytold '
+            '"-Dsonar.projectKey=${{ steps.project.outputs.key }}" -Dsonar.organization=smozaff '
             '-Dsonar.rust.lcov.reportPaths=lcov.info '
             '"-Dsonar.cpd.exclusions=${{ steps.project.outputs.cpd }}"',
         )
@@ -91,7 +91,7 @@ class SonarCloudTests(unittest.TestCase):
             result = subprocess.run(
                 ['bash', '--noprofile', '--norc', '-e', '-o', 'pipefail', '-c', self.validation['run']],
                 cwd=temp,
-                env={**os.environ, 'PROJECT_KEY': 'storytold_x', 'LC_ALL': 'C', 'GITHUB_OUTPUT': str(output)},
+                env={**os.environ, 'PROJECT_KEY': 'smozaff_x', 'LC_ALL': 'C', 'GITHUB_OUTPUT': str(output)},
                 capture_output=True,
                 text=True,
             )
@@ -99,9 +99,9 @@ class SonarCloudTests(unittest.TestCase):
 
     def test_repository_duplication_exclusions_are_appended(self):
         result, output = self.run_validation_with_properties(
-            'sonar.projectKey=storytold_x\nsonar.cpd.exclusions=**/tables.rs,crates/core/src/region.rs\n')
+            'sonar.projectKey=smozaff_x\nsonar.cpd.exclusions=**/tables.rs,crates/core/src/region.rs\n')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(output, 'key=storytold_x\ncpd=**/i18n/**,**/tables.rs,crates/core/src/region.rs\n')
+        self.assertEqual(output, 'key=smozaff_x\ncpd=**/i18n/**,**/tables.rs,crates/core/src/region.rs\n')
 
     def test_duplication_exclusions_are_read_as_the_scanner_reads_them(self):
         for line in ('sonar.cpd.exclusions = **/table?.rs', 'sonar.cpd.exclusions:**/table?.rs',
@@ -109,7 +109,7 @@ class SonarCloudTests(unittest.TestCase):
             with self.subTest(line=line):
                 result, output = self.run_validation_with_properties(f'sonar.organization=x\r\n{line}\n')
                 self.assertEqual(result.returncode, 0, result.stdout)
-                self.assertEqual(output, 'key=storytold_x\ncpd=**/i18n/**,**/table?.rs\n')
+                self.assertEqual(output, 'key=smozaff_x\ncpd=**/i18n/**,**/table?.rs\n')
 
     def test_duplication_exclusions_cannot_publish_scanner_arguments(self):
         for value in ('a" -Dsonar.host.url="https://attacker.invalid', 'a b', '$(touch injected)', "a'b"):
@@ -273,7 +273,7 @@ class SonarCloudTests(unittest.TestCase):
             for step in steps:
                 if 'uses' in step:
                     with self.subTest(action=step['uses']):
-                        if step['uses'].startswith('storytold/craft-common-actions/'):
+                        if step['uses'].startswith('SMozaff/craft-common-actions/'):
                             self.assertTrue(step['uses'].endswith('@main'))
                         else:
                             self.assertRegex(step['uses'], r'^[^@]+@[0-9a-f]{40}$')
@@ -287,7 +287,7 @@ class SonarCloudTests(unittest.TestCase):
             steps = workflow['jobs'][job]['steps']
             checkout = next(step for step in steps if step.get('name') == 'Check out craft-i18n')
             runner = next(step for step in steps if step.get('name') == runner_name)
-            self.assertEqual(checkout['uses'], 'storytold/craft-common-actions/actions/checkout-craft-i18n@main')
+            self.assertEqual(checkout['uses'], 'SMozaff/craft-common-actions/actions/checkout-craft-i18n@main')
             self.assertLess(steps.index(checkout), steps.index(runner))
             if job == 'sonarcloud':
                 self.assertIn('inputs.shards <= 1', checkout['if'])

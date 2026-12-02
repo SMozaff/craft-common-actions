@@ -478,10 +478,10 @@ class HouseRulesWiringTests(unittest.TestCase):
         app, source, check = steps
         self.assertTrue(app["uses"].startswith("actions/checkout@"))
         self.assertEqual(app["with"]["persist-credentials"], "false")
-        self.assertEqual(source["with"]["repository"], "storytold/craft-contrib")
+        self.assertEqual(source["with"]["repository"], "SMozaff/craft-contrib")
         self.assertEqual(source["with"]["ref"], "main")
         self.assertEqual(source["with"]["fetch-depth"], "0")
-        self.assertEqual(check["uses"], "storytold/craft-common-actions/actions/house-rules@main")
+        self.assertEqual(check["uses"], "SMozaff/craft-common-actions/actions/house-rules@main")
         self.assertEqual(check["with"]["require-rust"], "${{ inputs.rust }}")
 
 

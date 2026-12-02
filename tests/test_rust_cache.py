@@ -20,7 +20,7 @@ ACTION = yaml.load((ROOT / 'actions/rust-cache/action.yml').read_text(), Loader=
 INPUTS = ACTION['inputs']
 STEPS = ACTION['runs']['steps']
 GATE = yaml.load((ROOT / '.github/workflows/gate.yml').read_text(), Loader=yaml.BaseLoader)
-OWN_ACTION = re.compile(r'^storytold/craft-common-actions/actions/[a-z0-9-]+@main$')
+OWN_ACTION = re.compile(r'^SMozaff/craft-common-actions/actions/[a-z0-9-]+@main$')
 PINNED = re.compile(r'^[A-Za-z0-9-]+/[A-Za-z0-9._-]+@[0-9a-f]{40}$')
 CACHES = [s for s in STEPS if 'rust-cache' in s.get('uses', '')]
 # The fixed-key entry (plain and aligned), and cache-workspace-crates' rolling entry: the newest

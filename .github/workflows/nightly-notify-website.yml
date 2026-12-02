@@ -25,9 +25,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::warning::ARTCRAFT_SERVICES_DISPATCH_TOKEN is not set; skipping storytold/artcraft-services update-craft-release-versions.yml dispatch."
+            echo "::warning::ARTCRAFT_SERVICES_DISPATCH_TOKEN is not set; skipping SMozaff/artcraft-services update-craft-release-versions.yml dispatch."
             exit 0
           fi
-          if ! gh workflow run update-craft-release-versions.yml --repo storytold/artcraft-services; then
-            echo "::warning::Failed to dispatch update-craft-release-versions.yml on storytold/artcraft-services."
+          if ! gh workflow run update-craft-release-versions.yml --repo SMozaff/artcraft-services; then
+            echo "::warning::Failed to dispatch update-craft-release-versions.yml on SMozaff/artcraft-services."
           fi

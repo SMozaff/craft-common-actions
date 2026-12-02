@@ -15,7 +15,7 @@ import nightly_invocation as n
 
 class InvocationTests(unittest.TestCase):
     def setUp(self):
-        self.env = {'GITHUB_REPOSITORY': 'storytold/photocraft',
+        self.env = {'GITHUB_REPOSITORY': 'SMozaff/photocraft',
                     'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'schedule',
                     'GITHUB_TRIGGERING_ACTOR': 'scheduler', 'GITHUB_RUN_ATTEMPT': '1'}
 
@@ -67,8 +67,8 @@ class InvocationTests(unittest.TestCase):
 
     def test_unknown_repository_ref_and_event_refuse_even_for_approved_actor(self):
         for field, values in (
-            ('GITHUB_REPOSITORY', ('', 'fork/photocraft', 'storytold/lightcraft', 'Storytold/photocraft',
-                                   'storytold/photocraft-extra', None, [], 1)),
+            ('GITHUB_REPOSITORY', ('', 'fork/photocraft', 'SMozaff/lightcraft', 'SMozaff/photocraft',
+                                   'SMozaff/photocraft-extra', None, [], 1)),
             ('GITHUB_REF', ('', 'main', 'refs/heads/other', 'refs/tags/main', 'refs/pull/1/head', None, [], 1)),
             ('GITHUB_EVENT_NAME', ('', 'push', 'workflow_call', 'pull_request', 'pull_request_target', None, [], 1)),
         ):

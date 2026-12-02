@@ -10,7 +10,7 @@ on:
         default: ""
       craft-fonts-ref:
         # The suite's craft-fonts pin, as in release.yml.
-        description: "The commit ref for storytold/craft-fonts. Defaults to the suite's pin; empty builds without craft-fonts"
+        description: "The commit ref for SMozaff/craft-fonts. Defaults to the suite's pin; empty builds without craft-fonts"
         type: string
         required: false
         default: "bfcbf714e45a3ea8e98f88ab2b7971372a576414"
@@ -92,11 +92,11 @@ jobs:
           persist-credentials: false
       - name: Check out craft-fonts
         if: inputs.craft-fonts-ref != ''
-        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-fonts@main
         with:
           ref: ${{ inputs.craft-fonts-ref }}
       - name: Check out craft-i18n
-        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+        uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       # The architecture is interpolated into the guest's shell source below.
       - name: Validate the architecture
         env:
@@ -117,7 +117,7 @@ jobs:
       # The VM action apt-installs QEMU on the host: give it the mirrors outside ubuntu.com, and
       # drop the image's Microsoft source, which this job never installs from.
       - name: Configure apt mirrors
-        uses: storytold/craft-common-actions/actions/configure-apt-mirrors@main
+        uses: SMozaff/craft-common-actions/actions/configure-apt-mirrors@main
       - name: Drop the Microsoft apt source
         run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       # The VM disk and the expanded Cargo cache share the hosted Linux filesystem.
@@ -314,7 +314,7 @@ jobs:
         id: cargo-cache
         continue-on-error: true
         timeout-minutes: 10
-        uses: storytold/craft-common-actions/actions/freebsd-cargo-cache@main
+        uses: SMozaff/craft-common-actions/actions/freebsd-cargo-cache@main
         with:
           target: ${{ matrix.arch == 'aarch64' && 'aarch64-unknown-freebsd' || '' }}
           configuration: ${{ toJSON(inputs) }}
@@ -411,7 +411,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         if: inputs.run-package-check && matrix.arch != 'aarch64'
-        uses: storytold/craft-common-actions/actions/freebsd-cargo-cache@main
+        uses: SMozaff/craft-common-actions/actions/freebsd-cargo-cache@main
         with:
           phase: package
           target: ${{ matrix.arch == 'aarch64' && 'aarch64-unknown-freebsd' || '' }}
@@ -477,7 +477,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.event_name != 'pull_request_target' && !cancelled() && !(failure() && steps.cargo-cache.outcome != 'success') && steps.cargo-cache.outputs.key != '' && steps.cargo-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         timeout-minutes: 10
-        uses: storytold/craft-common-actions/actions/freebsd-cargo-cache@main
+        uses: SMozaff/craft-common-actions/actions/freebsd-cargo-cache@main
         with:
           phase: save
           target: ${{ matrix.arch == 'aarch64' && 'aarch64-unknown-freebsd' || '' }}

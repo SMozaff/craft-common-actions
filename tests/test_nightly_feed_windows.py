@@ -47,8 +47,8 @@ class RealFileReadTests(unittest.TestCase):
 
     def test_untouched_json_file_reads(self):
         path = self.root / "state.json"
-        path.write_text('{"app": "gridcraft", "ok": true}', encoding="utf-8")
-        self.assertEqual(n.bounded_json(path), {"app": "gridcraft", "ok": True})
+        path.write_text('{"app": "mozaffcells", "ok": true}', encoding="utf-8")
+        self.assertEqual(n.bounded_json(path), {"app": "mozaffcells", "ok": True})
 
     def test_untouched_bytes_read_exactly(self):
         path = self.root / "version.txt"

@@ -361,7 +361,7 @@ class BridgeTests(unittest.TestCase):
         policy = {**self.policy,
             "producer_tooling_revision": "main",
             "signer_tooling_revision": "main",
-            "producer_workflow_ref": "storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@main"}
+            "producer_workflow_ref": "SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@main"}
         b.write_json(source/".github/nightly-signing-policy.json", policy)
         git("add", ".github/nightly-signing-policy.json")
         git("-c", "user.name=Synthetic Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Main policy fixture")
@@ -381,7 +381,7 @@ class BridgeTests(unittest.TestCase):
         req["producer"]["tooling_revision"] = "main"
         req["signer"]["tooling_revision"] = "main"
         base = "https://github.com/" + policy["repository"]
-        main_builder = "https://github.com/storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main"
+        main_builder = "https://github.com/SMozaff/craft-common-actions/.github/workflows/nightly-unsigned.yml@refs/heads/main"
         verified_json = [{"verificationResult": {
             "signature": {"certificate": {
                 "issuer": "https://token.actions.githubusercontent.com",
@@ -726,9 +726,9 @@ class BridgeTests(unittest.TestCase):
                     b.previous_publication(api, self.registry, self.policy, self.request, [release])
 
     def test_unsigned_plan_canonicalizes_own_branch_run_path_against_the_real_workflow_ref(self):
-        env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "storytold/photocraft",
+        env = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main", "GITHUB_REPOSITORY": "SMozaff/photocraft",
             "GITHUB_SHA": "a"*40, "GITHUB_RUN_ID": "100", "GITHUB_RUN_NUMBER": "10", "GITHUB_RUN_ATTEMPT": "1",
-            "GITHUB_WORKFLOW_REF": "storytold/photocraft/.github/workflows/nightly.yml@refs/heads/main",
+            "GITHUB_WORKFLOW_REF": "SMozaff/photocraft/.github/workflows/nightly.yml@refs/heads/main",
             "TOOLING_REVISION": "b"*40}
         def plan(path):
             run = copy.deepcopy(self.fx.api.rows["/actions/runs/100"]); run["path"] = path
@@ -1069,7 +1069,7 @@ if __name__ == "__main__": unittest.main()
 class SignerBranchHistoryTests(unittest.TestCase):
     """verified_history_roles checks the prior signer run on the branch the prior policy names."""
     def rows(self, signer_branch):
-        repo = {"full_name": "storytold/photocraft", "id": 123}
+        repo = {"full_name": "SMozaff/photocraft", "id": 123}
         def run(role_id, branch, path, event, sha):
             return {"id": role_id, "run_attempt": 1, "run_number": role_id, "workflow_id": role_id + 1, "head_sha": sha,
                     "head_branch": branch, "path": path, "event": event, "repository": repo, "head_repository": repo,
@@ -1088,7 +1088,7 @@ class SignerBranchHistoryTests(unittest.TestCase):
 
     def check(self, policy_branch, run_branch):
         api_rows, jobs, request = self.rows(run_branch)
-        policy = {"repository": "storytold/photocraft", "repository_id": 123, "release_branch": policy_branch}
+        policy = {"repository": "SMozaff/photocraft", "repository_id": 123, "release_branch": policy_branch}
         class API:
             def request(self, method, path):
                 return copy.deepcopy(api_rows[path])

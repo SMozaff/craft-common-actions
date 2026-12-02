@@ -1,7 +1,7 @@
 name: Check git sources
 description: >-
   Fail unless Cargo.lock exists and is up to date, no Cargo config replaces, patches or overrides a
-  source, and every git dependency comes from the allowed prefix (github.com/storytold by default)
+  source, and every git dependency comes from the allowed prefix (github.com/smozaff by default)
 
 inputs:
   working-directory:
@@ -11,12 +11,12 @@ inputs:
   allowed-prefix:
     description: "The Cargo.lock source prefix every git dependency must have"
     required: false
-    default: "git+https://github.com/storytold/"
+    default: "git+https://github.com/SMozaff/"
 
 runs:
   using: composite
   steps:
-    - name: Git dependencies come from storytold
+    - name: Git dependencies come from smozaff
       shell: bash
       env:
         CHECK_PATH: ${{ github.action_path }}/check_git_sources.py

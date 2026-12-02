@@ -11,7 +11,7 @@ class ApplicabilityTests(unittest.TestCase):
  bind=fixtures.BaselineTests.bind
  gate=fixtures.BaselineTests.gate
  def add_external(self,base='failure',candidate='failure'):
-  item={'provider':'sonarcloud-code-analysis','name':'SonarCloud Code Analysis','app_id':12526,'details_url':'https://sonarcloud.io/dashboard?id=storytold_photocraft&branch=main','baseline_check_id':301,'baseline_conclusion':base,'green_required':base=='success'}
+  item={'provider':'sonarcloud-code-analysis','name':'SonarCloud Code Analysis','app_id':12526,'details_url':'https://sonarcloud.io/dashboard?id=smozaff_photocraft&branch=main','baseline_check_id':301,'baseline_conclusion':base,'green_required':base=='success'}
   self.row['external_checks']=[item]
   for ident,sha,result,clock in [(301,'c'*40,base,'2026-11-21T10:00:00Z'),(302,'a'*40,candidate,'2026-11-21T12:20:00Z')]:
    self.api.checks[ident]={'id':ident,'name':item['name'],'app':{'id':12526},'details_url':item['details_url'],'head_sha':sha,'status':'completed','conclusion':result,'started_at':clock,'completed_at':clock}
@@ -67,21 +67,21 @@ class ApplicabilityTests(unittest.TestCase):
   self.manual();self.api.blob='e'*40
   with self.assertRaisesRegex(ValueError,'configuration changed'):self.gate()
  def test_resolved_shared_callee_is_bound_even_when_caller_blob_is_unchanged(self):
-  refs=[{'path':'storytold/craft-common-actions/.github/workflows/gate.yml@main','sha':'e'*40}]
+  refs=[{'path':'SMozaff/craft-common-actions/.github/workflows/gate.yml@main','sha':'e'*40}]
   self.wanted['referenced_workflows']=refs
   self.ci['referenced_workflows']=copy.deepcopy(refs);self.base_run['referenced_workflows']=copy.deepcopy(refs)
   self.bind();self.assertTrue(self.gate())
   self.ci['referenced_workflows'][0]['sha']='f'*40
   with self.assertRaisesRegex(ValueError,'resolved reusable workflow changed'):self.gate()
  def test_undeclared_shared_callee_refuses(self):
-  self.ci['referenced_workflows']=[{'path':'storytold/craft-common-actions/.github/workflows/gate.yml@main','sha':'e'*40}]
+  self.ci['referenced_workflows']=[{'path':'SMozaff/craft-common-actions/.github/workflows/gate.yml@main','sha':'e'*40}]
   with self.assertRaisesRegex(ValueError,'resolved reusable workflow changed'):self.gate()
  def managed(self):
   self.row['managed_checks']=[{'provider':'github-dependabot-updates','name':'Dependabot','app_id':15368,'workflow_id':88,'workflow_path':'dynamic/dependabot/dependabot-updates'}]
-  check={'id':401,'name':'Dependabot','app':{'id':15368},'head_sha':'a'*40,'status':'completed','conclusion':'success','details_url':'https://github.com/storytold/photocraft/actions/runs/4444/job/400'}
+  check={'id':401,'name':'Dependabot','app':{'id':15368},'head_sha':'a'*40,'status':'completed','conclusion':'success','details_url':'https://github.com/SMozaff/photocraft/actions/runs/4444/job/400'}
   self.api.checks[401]=check
   self.api.runs[4444]={**self.ci,'id':4444,'workflow_id':88,'path':'dynamic/dependabot/dependabot-updates','event':'dynamic'}
-  self.api.jobs[(4444,1)]=[{**self.job,'id':400,'run_id':4444,'name':'Dependabot','check_run_url':'https://api.github.com/repos/storytold/photocraft/check-runs/401'}]
+  self.api.jobs[(4444,1)]=[{**self.job,'id':400,'run_id':4444,'name':'Dependabot','check_run_url':'https://api.github.com/repos/SMozaff/photocraft/check-runs/401'}]
   self.bind()
  def test_managed_dependency_update_success_is_authenticated_when_present(self):
   self.managed();self.assertTrue(self.gate())

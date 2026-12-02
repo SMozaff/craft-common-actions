@@ -84,7 +84,7 @@ authenticated responses, never these values.
       ],
       "baseline": {
         "schema": "craft-nightly-main-baseline/v1",
-        "repository": "storytold/photocraft",
+        "repository": "SMozaff/photocraft",
         "branch": "main",
         "source_commit": "cccccccccccccccccccccccccccccccccccccccc",
         "reviewed_at": "2026-11-21T12:00:00Z",

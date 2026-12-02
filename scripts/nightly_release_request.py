@@ -100,7 +100,7 @@ def validate_policy(policy):
     else:
         n.require(policy['platform'] == 'windows-x86_64', 'unreviewed release policy')
     n.require(isinstance(policy['repository'], str) and
-        re.fullmatch(r'storytold/[A-Za-z0-9][A-Za-z0-9._-]{0,127}', policy['repository']),
+        re.fullmatch(r'SMozaff/[A-Za-z0-9][A-Za-z0-9._-]{0,127}', policy['repository']),
         'unreviewed repository')
     for key in ('repository_id', 'producer_workflow_id'): n.positive(policy[key], key)
     for key in ('producer_workflow_path', 'signer_workflow_path'):

@@ -35,7 +35,7 @@ class SignerBranchWorkflowTests(unittest.TestCase):
                 refs = set(re.findall(r"refs/heads/[A-Za-z0-9_/-]+(?:\.[A-Za-z0-9_-]+)*", condition))
                 self.assertEqual(refs, {'refs/heads/release', 'refs/heads/nightly-signer'})
         text = (WORKFLOWS / 'nightly-release.yml').read_text()
-        stripped = text.replace('storytold/craft-common-actions/.github/workflows/nightly-release.yml@refs/heads/main', '')
+        stripped = text.replace('SMozaff/craft-common-actions/.github/workflows/nightly-release.yml@refs/heads/main', '')
         self.assertEqual(set(re.findall(r"refs/heads/[A-Za-z0-9_/-]+(?:\.[A-Za-z0-9_-]+)*", stripped)), {'refs/heads/release', 'refs/heads/nightly-signer'})
 
     def test_registry_admission_accepts_either_signer_branch(self):
@@ -43,8 +43,8 @@ class SignerBranchWorkflowTests(unittest.TestCase):
         for ref, ok in (('refs/heads/release', True), ('refs/heads/nightly-signer', True),
                         ('refs/heads/main', False), ('refs/heads/nightly-signer-x', False), ('refs/tags/nightly-signer', False)):
             with self.subTest(ref=ref):
-                self.assertEqual(apps.admit('photocraft', 'storytold/photocraft', ref, registry, release=True)[0], ok)
-        self.assertFalse(apps.admit('photocraft', 'storytold/photocraft', 'refs/heads/nightly-signer', registry)[0])
+                self.assertEqual(apps.admit('photocraft', 'SMozaff/photocraft', ref, registry, release=True)[0], ok)
+        self.assertFalse(apps.admit('photocraft', 'SMozaff/photocraft', 'refs/heads/nightly-signer', registry)[0])
 
 
 class StableReleaseGuardTests(unittest.TestCase):
@@ -160,7 +160,7 @@ class OciSignerBranchBindingTests(unittest.TestCase):
             (root / ".release-source/.github/nightly-signing-policy.json").write_text(json.dumps(
                 {"release_branch": policy_branch, "platforms": {"linux-x86_64": {"trust": {"fingerprint": "A" * 40}}}}))
             (root / "oci-release-state.json").write_text(json.dumps(
-                {"repository": "storytold/photocraft", "release_id": 1, "tag": "v1", "version": "1", "source_commit": "a" * 40,
+                {"repository": "SMozaff/photocraft", "release_id": 1, "tag": "v1", "version": "1", "source_commit": "a" * 40,
                  "checksum_sha256": "e" * 64, "release_support": {}, "roles": {"producer": {}, "signer": signer}}))
             class API:
                 def __init__(self, repository): pass
