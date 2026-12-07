@@ -723,6 +723,17 @@ jobs:
         run: |
           dpkg-deb --info dist/release/*.deb || true
           dpkg-deb --contents dist/release/*.deb | grep -E 'usr/bin/|metainfo|applications' || true
+          # Shared MIME-type icons (hicolor/*/mimetypes) are already shipped by shared-mime-info
+          # or an installed package; shipping them makes `apt install` fail on any system that
+          # has LibreOffice or a full icon theme (dpkg: trying to overwrite ... which is also in
+          # package <other>). Fail if a package reintroduces them.
+          deb=$(find dist/release -maxdepth 1 -name '*.deb' -print -quit)
+          if [ -n "$deb" ]; then
+            if dpkg-deb --contents "$deb" | grep -E 'usr/share/icons/hicolor/[^/]+/mimetypes/[^/]+$'; then
+              echo "::error::package ships shared hicolor MIME-type icons that would overwrite files owned by shared-mime-info / libreoffice-common; ship only app icons"
+              exit 1
+            fi
+          fi
           for appimage in dist/release/*.AppImage; do
             if [ -f "$appimage" ]; then
               chmod +x "$appimage"
