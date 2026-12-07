@@ -318,7 +318,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -417,7 +417,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin, x86_64-apple-darwin
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -586,7 +586,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -689,7 +689,7 @@ jobs:
           nfpm-version: ${{ inputs.nfpm-version }}
       - id: rust
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -1404,7 +1404,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: wasm32-unknown-unknown
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -1497,7 +1497,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
         with:
           targets: riscv64gc-unknown-linux-gnu
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -1598,7 +1598,7 @@ jobs:
         uses: SMozaff/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
         uses: SMozaff/craft-common-actions/actions/rust-channel@main
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
