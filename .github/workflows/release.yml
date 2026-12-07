@@ -344,7 +344,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -443,7 +443,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin, x86_64-apple-darwin
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -614,7 +614,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: ${{ matrix.target }}
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -722,7 +722,7 @@ jobs:
           nfpm-version: ${{ inputs.nfpm-version }}
       - id: rust
         uses: storytold/craft-common-actions/actions/rust-channel@main
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -756,6 +756,17 @@ jobs:
         run: |
           dpkg-deb --info dist/release/*.deb || true
           dpkg-deb --contents dist/release/*.deb | grep -E 'usr/bin/|metainfo|applications' || true
+          # Shared MIME-type icons (hicolor/*/mimetypes) are already shipped by shared-mime-info
+          # or an installed package; shipping them makes `apt install` fail on any system that
+          # has LibreOffice or a full icon theme (dpkg: trying to overwrite ... which is also in
+          # package <other>). Fail if a package reintroduces them.
+          deb=$(find dist/release -maxdepth 1 -name '*.deb' -print -quit)
+          if [ -n "$deb" ]; then
+            if dpkg-deb --contents "$deb" | grep -E 'usr/share/icons/hicolor/[^/]+/mimetypes/[^/]+$'; then
+              echo "::error::package ships shared hicolor MIME-type icons that would overwrite files owned by shared-mime-info / libreoffice-common; ship only app icons"
+              exit 1
+            fi
+          fi
           for appimage in dist/release/*.AppImage; do
             if [ -f "$appimage" ]; then
               chmod +x "$appimage"
@@ -1472,7 +1483,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: wasm32-unknown-unknown
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -1565,7 +1576,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: riscv64gc-unknown-linux-gnu
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
@@ -1666,7 +1677,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
       - id: rust
         uses: storytold/craft-common-actions/actions/rust-channel@main
-      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}
